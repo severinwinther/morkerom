@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MØRKEROM</title>
+<meta name="claude:search" content="Fotobøker som nettside og app: en hylle av bokrygger der midtboka viser et typografisk omslag, og hvert bilde går over et helt oppslag som blas som et brettet ark. Sort/hvitt og minimalistisk, med rullnummer og eksponeringsdata. Nye bøker legges til med pluss ytterst i hylla, og bilder dras rett inn.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <meta name="description" content="MØRKEROM: fotobøker av Brage og Severin.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 
@@ -50,6 +52,8 @@ footer{font:400 12px "IBM Plex Mono",monospace}
 .thl img{width:100%;height:100%;object-fit:cover;filter:var(--bwf)}
 .thl button{position:absolute;top:2px;right:2px;width:24px;height:24px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
 .msg{font:400 13px "IBM Plex Mono",monospace;min-height:1.4em;margin:0}
+.appbar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--bg);color:var(--ink);border:1px solid var(--ink);padding:8px 8px 8px 16px;font:400 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em;z-index:99;max-width:calc(100vw - 32px)}.appbar[hidden]{display:none}.appbar .btn{white-space:nowrap}
+#repoNote{cursor:pointer}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font:400 13px "IBM Plex Mono",monospace;z-index:100}
 .btn{border-radius:0}
 .mark{font-weight:600;font-size:18px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px;white-space:nowrap}
@@ -270,7 +274,7 @@ dialog dd{margin:0}
 
 <footer class="wrap">
   <span>© 2026 MØRKEROM</span>
-  <span>Brage &amp; Severin</span><span id="demoNote" hidden>Eksempelbøker til de første er lagt inn</span>
+  <span>Brage &amp; Severin</span><span id="demoNote" hidden>Eksempelbøker til de første er lagt inn</span><span id="repoNote" hidden></span>
 </footer>
 
 <dialog id="about">
@@ -321,6 +325,7 @@ dialog dd{margin:0}
   </form>
 </dialog>
 <div class="toast" id="toast" hidden></div>
+<div class="appbar" id="appBar" hidden><span id="abTxt"></span><button class="btn" id="abBtn" hidden></button></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <div class="drop" id="drop">Slipp bildene for å lage en bok</div>
 
@@ -639,7 +644,8 @@ function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=i.oner
 
 /* ---------- editing: a GitHub key in this browser lets the site write to its own repo ---------- */
 const GH={get(){try{return JSON.parse(localStorage.getItem('morkerom-gh')||'null')}catch(e){return null}},set(v){try{v?localStorage.setItem('morkerom-gh',JSON.stringify(v)):localStorage.removeItem('morkerom-gh')}catch(e){}}};
-const isAdmin=()=>!!GH.get();
+var DESK=null;
+const isAdmin=()=>DESK?!!DESK.ready:!!GH.get();
 async function gh(path,opt={}){
   const g=GH.get();const r=await fetch(`https://api.github.com/repos/${g.repo}/${path}`,{...opt,headers:{Authorization:`Bearer ${g.token}`,Accept:'application/vnd.github+json',...(opt.headers||{})}});
   if(!r.ok&&!(opt.ok404&&r.status===404))throw new Error(`GitHub svarte ${r.status}`);return r.status===404?null:r.json();
@@ -648,6 +654,7 @@ const b64=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=0
 const b64txt=t=>b64(new TextEncoder().encode(t));
 const enc=p=>p.split('/').map(encodeURIComponent).join('/');
 async function putFile(path,base64,msg){
+  if(DESK?.ready){const f=DESK.dir+'/'+path;await DESK.d.fs.mkdir(f.replace(/\/[^/]+$/,''),{recursive:true});return DESK.d.fs.writeFile(f,base64,'base64')}
   const g=GH.get(),old=await gh(`contents/${enc(path)}?ref=${g.branch}`,{ok404:true});
   return gh(`contents/${enc(path)}`,{method:'PUT',body:JSON.stringify({message:msg,content:base64,branch:g.branch,...(old?{sha:old.sha}:{})})});
 }
@@ -657,7 +664,7 @@ async function shrink(file){
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));return{blob,w:c.width,h:c.height,src:URL.createObjectURL(blob)};
 }
 const slug=t=>(t||'bok').toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'o').replace(/å/g,'a').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'bok';
-async function readData(){const g=GH.get(),f=await gh(`contents/data/boker.json?ref=${g.branch}`,{ok404:true});if(!f)return[];return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g,'')),c=>c.charCodeAt(0))))}
+async function readData(){if(DESK?.ready){try{return JSON.parse(await DESK.d.fs.readFile(DESK.dir+'/data/boker.json','utf8'))}catch(e){return[]}}const g=GH.get(),f=await gh(`contents/data/boker.json?ref=${g.branch}`,{ok404:true});if(!f)return[];return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g,'')),c=>c.charCodeAt(0))))}
 async function saveBook(meta,files,existingId,say){
   const data=await readData();let j=existingId?data.find(x=>x.id===existingId):null;
   if(!j){let id=slug(meta.tittel),k=2;while(data.some(x=>x.id===id))id=slug(meta.tittel)+'-'+k++;j={id,...meta,bilder:[]};data.push(j)}else Object.assign(j,meta);
@@ -669,7 +676,9 @@ async function saveBook(meta,files,existingId,say){
     j.bilder.push({fil,w:s.w,h:s.h,tittel:f.tittel||''});f.src=s.src;
   }
   say('Lagrer boka …');
-  await putFile('data/boker.json',b64txt(JSON.stringify(data,null,1)+'\n'),`${j.tittel}: ${existingId?'flere bilder':'ny bok'}`);
+  const msg=`${j.tittel}: ${existingId?'flere bilder':'ny bok'}`;
+  await putFile('data/boker.json',b64txt(JSON.stringify(data,null,1)+'\n'),msg);
+  if(DESK?.ready){say('Sender til GitHub …');await gitPush(msg)}
   const local=fromJSON({...j,bilder:j.bilder.map((x,i)=>i>=start?{...x,src:files[i-start].src}:x)});
   books=books.filter(x=>x.real);const at=books.findIndex(x=>x.id===j.id);if(at>=0)books[at]=local;else books.push(local);
   return local;
@@ -703,7 +712,7 @@ $('nbForm').onsubmit=async e=>{
   $('nbSave').disabled=true;
   try{const b=await saveBook(meta,pending,addTo?.id,t=>$('nbMsg').textContent=t);$('newbook').close();cur=books.indexOf(b);shelfSel=cur;spread=-1;
     $('toast').textContent='Lagret i repoet. Siden er oppdatert for alle om et minutt.';$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,6000);show(addTo?'book':'shelf',!addTo)}
-  catch(err){$('nbMsg').textContent=`Fikk ikke lagret: ${err.message}. Sjekk nøkkelen under #rediger.`}
+  catch(err){$('nbMsg').textContent=DESK?`Fikk ikke lagret: ${err.message}`:`Fikk ikke lagret: ${err.message}. Sjekk nøkkelen under #rediger.`}
   finally{$('nbSave').disabled=false}
 };
 $('lgForm').onsubmit=async e=>{
@@ -714,6 +723,55 @@ $('lgForm').onsubmit=async e=>{
 };
 $('lgOut').onclick=()=>{GH.set(null);$('login').close();show('shelf')};
 $('lgCancel').onclick=()=>$('login').close();
+
+
+/* ---------- the desktop app: the same page, installed from Claude, works in a local clone of the repo ---------- */
+const REPO_URL='https://github.com/severinwinther/morkerom.git';
+function bar(t,btn,fn){$('appBar').hidden=!t;$('abTxt').textContent=t||'';$('abBtn').hidden=!btn;if(btn){$('abBtn').textContent=btn;$('abBtn').onclick=fn}}
+function appIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,256,256);g.fillStyle='#fff';g.fillRect(50,44,72,168);g.strokeStyle='#fff';g.lineWidth=8;g.strokeRect(142,52,60,152);return c.toDataURL('image/png')}
+async function sh(cmd,cwd){
+  const d=DESK.d,win=(await d.os.platform())==='win32';
+  const full=win?cmd:`export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"; ${cmd}`;
+  const r=await d.childProcess.exec(full,{cwd,timeout:180000});
+  if(r.code!==0)throw new Error((r.stderr||r.stdout||'git stoppet').trim().split('\n').slice(-2).join(' '));return r.stdout;
+}
+const q=t=>`"${String(t).replace(/["\\$`]/g,'\\$&')}"`;
+async function gitPush(msg){await sh(`git add -A && git commit -q -m ${q(msg)} && git push -q origin HEAD`,DESK.dir)}
+async function deskLoad(){
+  const list=await readData(),d=DESK.d;
+  for(const j of list)for(const x of j.bilder||[]){try{const bytes=await d.fs.readFile(DESK.dir+'/'+x.fil);x.src=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}))}catch(e){}}
+  const real=list.filter(j=>j.bilder?.length).map(fromJSON);
+  if(real.length){books=real;cur=Math.min(cur,books.length-1);shelfSel=Math.min(shelfSel,books.length-1);spread=-1}
+  $('repoNote').hidden=false;$('repoNote').textContent='Koblet til ~/morkerom';
+  show(view==='book'&&books[cur]?'book':'shelf');
+}
+async function deskConnect(){
+  const d=DESK.d;
+  try{
+    bar('Ber om tilgang …');
+    const st=await d.permissions.request(['full-access']);
+    if(st['full-access']!=='granted'){bar('Appen trenger tilgang til filer og git for å lagre bøker.','Prøv igjen',deskConnect);return}
+    const home=await d.os.homedir(),dir=home+'/morkerom';DESK.dir=dir;
+    if(!await d.fs.exists(dir+'/.git')){bar('Henter repoet til ~/morkerom …');await sh(`git clone -q ${REPO_URL} ${q(dir)}`,home)}
+    else{bar('Henter siste endringer …');await sh('git pull -q --ff-only',dir).catch(e=>console.warn(e))}
+    DESK.ready=true;bar('');await deskLoad();
+  }catch(e){bar(`Fikk ikke koblet til: ${e.message}`,'Prøv igjen',deskConnect)}
+}
+$('repoNote').onclick=async()=>{if(!DESK?.ready)return;$('repoNote').textContent='Henter …';try{await sh('git pull -q --ff-only',DESK.dir)}catch(e){}deskLoad()};
+(async()=>{
+  const d=await window.claude?.use?.('desktop')?.catch?.(()=>null);
+  if(!d)return;
+  if(!d.fs){
+    const st=await d.install?.state().catch(()=>'unavailable'),open=st==='installed'&&d.install.open;
+    if(st==='available'||open)bar('Legg inn bøker fra appen',open?'Åpne appen':'Installer som app',async()=>{const r=await d.install[open?'open':'request']().catch(()=>'failed');if(r==='failed'||r==='unavailable')bar('Fikk ikke installert appen her. Bruk Claude-appen på maskinen.')});
+    return;
+  }
+  DESK={d,ready:false,dir:null};
+  d.app.dock.setIcon(appIcon()).catch(()=>{});
+  const st=await d.permissions.state('full-access').catch(()=>'unavailable');
+  if(st==='granted')deskConnect();
+  else bar('Koble appen til repoet for å legge inn bøker','Koble til',deskConnect);
+})();
 
 /* ---------- start ---------- */
 function route(){
