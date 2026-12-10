@@ -52,7 +52,7 @@ footer{font:400 12px "IBM Plex Mono",monospace}
 .thl img{width:100%;height:100%;object-fit:cover;filter:var(--bwf)}
 .thl button{position:absolute;top:2px;right:2px;width:24px;height:24px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
 .msg{font:400 13px "IBM Plex Mono",monospace;min-height:1.4em;margin:0}
-.appbar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--bg);color:var(--ink);border:1px solid var(--ink);padding:8px 8px 8px 16px;font:400 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em;z-index:99;max-width:calc(100vw - 32px)}.appbar[hidden]{display:none}.appbar .btn{white-space:nowrap}
+.appbar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--bg);color:var(--ink);border:1px solid var(--ink);padding:8px 8px 8px 16px;font:400 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em;z-index:99;max-width:calc(100vw - 32px)}.appbar[hidden]{display:none}.appbar span{flex:1 1 auto}.appbar .btn{white-space:nowrap;flex:none}
 #repoNote{cursor:pointer}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font:400 13px "IBM Plex Mono",monospace;z-index:100}
 .btn{border-radius:0}
@@ -729,14 +729,30 @@ $('lgCancel').onclick=()=>$('login').close();
 const REPO_URL='https://github.com/severinwinther/morkerom.git';
 function bar(t,btn,fn){$('appBar').hidden=!t;$('abTxt').textContent=t||'';$('abBtn').hidden=!btn;if(btn){$('abBtn').textContent=btn;$('abBtn').onclick=fn}}
 function appIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,256,256);g.fillStyle='#d8331f';g.beginPath();g.arc(184,72,35,0,Math.PI*2);g.fill();return c.toDataURL('image/png')}
-async function sh(cmd,cwd){
+async function sh(cmd,cwd,timeout=180000){
   const d=DESK.d,win=(await d.os.platform())==='win32';
   const full=win?cmd:`export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"; ${cmd}`;
-  const r=await d.childProcess.exec(full,{cwd,timeout:180000});
+  const r=await d.childProcess.exec(full,{cwd,timeout});
   if(r.code!==0)throw new Error((r.stderr||r.stdout||'git stoppet').trim().split('\n').slice(-2).join(' '));return r.stdout;
 }
 const q=t=>`"${String(t).replace(/["\\$`]/g,'\\$&')}"`;
-async function gitPush(msg){await sh(`git add -A && git commit -q -m ${q(msg)} && git push -q origin HEAD`,DESK.dir)}
+let GIT='git';
+async function findGit(){
+  const d=DESK.d;if((await d.os.platform())!=='win32'){GIT='git';return sh('git --version').then(()=>true,()=>false)}
+  for(const c of['C:\\Program Files\\Git\\cmd\\git.exe','C:\\Program Files (x86)\\Git\\cmd\\git.exe'])if(await d.fs.exists(c).catch(()=>false)){GIT=`"${c}"`;return true}
+  return sh('git --version').then(()=>{GIT='git';return true},()=>false);
+}
+async function installGit(){
+  bar('Installerer Git … Godta spørsmålet fra Windows hvis det kommer opp.');
+  try{await sh('winget install --id Git.Git -e --source winget --accept-package-agreements --accept-source-agreements --silent')}
+  catch(e){bar(`Fikk ikke installert Git (${e.message}). Last ned fra git-scm.com, installer og trykk Prøv igjen.`,'Prøv igjen',deskConnect);return}
+  deskConnect();
+}
+async function gitPush(msg){
+  const who=(await sh(`${GIT} config user.email`,DESK.dir).catch(()=>'')).trim();
+  if(!who)await sh(`${GIT} config user.name "MORKEROM-appen" && ${GIT} config user.email "morkerom-app@users.noreply.github.com"`,DESK.dir);
+  await sh(`${GIT} add -A && ${GIT} commit -q -m ${q(msg)} && ${GIT} push -q origin HEAD`,DESK.dir,600000);
+}
 async function deskLoad(){
   const list=await readData(),d=DESK.d;
   for(const j of list)for(const x of j.bilder||[]){try{const bytes=await d.fs.readFile(DESK.dir+'/'+x.fil);x.src=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}))}catch(e){}}
@@ -752,12 +768,13 @@ async function deskConnect(){
     const st=await d.permissions.request(['full-access']);
     if(st['full-access']!=='granted'){bar('Appen trenger tilgang til filer og git for å lagre bøker.','Prøv igjen',deskConnect);return}
     const home=await d.os.homedir(),dir=home+'/morkerom';DESK.dir=dir;
-    if(!await d.fs.exists(dir+'/.git')){bar('Henter repoet til ~/morkerom …');await sh(`git clone -q ${REPO_URL} ${q(dir)}`,home)}
-    else{bar('Henter siste endringer …');await sh('git pull -q --ff-only',dir).catch(e=>console.warn(e))}
+    bar('Ser etter Git …');if(!await findGit()){const win=(await d.os.platform())==='win32';bar(win?'Appen trenger Git for å sende bøkene til GitHub.':'Appen trenger Git. Åpne Terminal og skriv: xcode-select --install',win?'Installer Git':'Prøv igjen',win?installGit:deskConnect);return}
+    if(!await d.fs.exists(dir+'/.git')){bar('Henter repoet til ~/morkerom …');await sh(`${GIT} clone -q ${REPO_URL} ${q(dir)}`,home,600000)}
+    else{bar('Henter siste endringer …');await sh(`${GIT} pull -q --ff-only`,dir).catch(e=>console.warn(e))}
     DESK.ready=true;bar('');await deskLoad();
   }catch(e){bar(`Fikk ikke koblet til: ${e.message}`,'Prøv igjen',deskConnect)}
 }
-$('repoNote').onclick=async()=>{if(!DESK?.ready)return;$('repoNote').textContent='Henter …';try{await sh('git pull -q --ff-only',DESK.dir)}catch(e){}deskLoad()};
+$('repoNote').onclick=async()=>{if(!DESK?.ready)return;$('repoNote').textContent='Henter …';try{await sh(`${GIT} pull -q --ff-only`,DESK.dir)}catch(e){}deskLoad()};
 (async()=>{
   const d=await window.claude?.use?.('desktop')?.catch?.(()=>null);
   if(!d)return;
