@@ -33,7 +33,7 @@ button{font:inherit;color:inherit}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding-block:14px;border-bottom:1px solid var(--line)}
 .tgs{justify-content:flex-end}
 .logo{border:0;background:none;cursor:pointer;font-weight:800;font-size:28px;letter-spacing:-.01em;line-height:1;padding:6px 10px;display:inline-flex;align-items:center;gap:10px;color:var(--ink)}
-.logo svg{width:20px;height:20px;fill:currentColor}
+.logo svg{width:22px;height:22px;fill:currentColor;margin-top:-2px}
 footer,.roll,.exif,.lbl .mono,.tg,.cvr .m,.sp .sv span{text-transform:uppercase;letter-spacing:.02em}
 footer{font:400 12px "IBM Plex Mono",monospace}
 .lbl{text-transform:uppercase;font-weight:700}
@@ -222,7 +222,7 @@ dialog dd{margin:0}
 <body class="bw">
 <header class="wrap top">
   <span class="hsp"></span>
-  <button class="logo" id="nArk" aria-label="MØRKEROM, til arkivet"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6.5" height="14"/><rect x="9" y="1.5" width="5.5" height="13" fill="none" stroke="currentColor" stroke-width="1"/></svg><span>MØRKEROM</span></button>
+  <button class="logo" id="nArk" aria-label="MØRKEROM, til arkivet"><svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16"/><circle cx="11.5" cy="4.5" r="2.2" fill="#d8331f"/></svg><span>MØRKEROM</span></button>
   <nav hidden>
     <button class="lk" id="nBok">Bok</button>
     <button class="lk" id="nKon">Kontaktark</button>
@@ -728,7 +728,7 @@ $('lgCancel').onclick=()=>$('login').close();
 /* ---------- the desktop app: the same page, installed from Claude, works in a local clone of the repo ---------- */
 const REPO_URL='https://github.com/severinwinther/morkerom.git';
 function bar(t,btn,fn){$('appBar').hidden=!t;$('abTxt').textContent=t||'';$('abBtn').hidden=!btn;if(btn){$('abBtn').textContent=btn;$('abBtn').onclick=fn}}
-function appIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,256,256);g.fillStyle='#fff';g.fillRect(50,44,72,168);g.strokeStyle='#fff';g.lineWidth=8;g.strokeRect(142,52,60,152);return c.toDataURL('image/png')}
+function appIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,256,256);g.fillStyle='#d8331f';g.beginPath();g.arc(184,72,35,0,Math.PI*2);g.fill();return c.toDataURL('image/png')}
 async function sh(cmd,cwd){
   const d=DESK.d,win=(await d.os.platform())==='win32';
   const full=win?cmd:`export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"; ${cmd}`;
