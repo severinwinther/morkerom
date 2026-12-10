@@ -327,7 +327,7 @@ dialog dd{margin:0}
 <div class="toast" id="toast" hidden></div>
 <div class="appbar" id="appBar" hidden><span id="abTxt"></span><button class="btn" id="abBtn" hidden></button></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
-<div class="drop" id="drop">Slipp bildene for å lage en bok</div>
+<div class="drop" id="drop">Slipp bildene for å lage en ny bok</div>
 
 <script>
 {
@@ -620,7 +620,8 @@ async function fromFiles(files){
 }
 $('bUp').onclick=()=>$('file').click();
 $('file').onchange=e=>fromFiles([...e.target.files]);
-addEventListener('dragover',e=>{if(!isAdmin())return;e.preventDefault();$('drop').classList.add('on')});
+addEventListener('dragover',e=>{if(!isAdmin())return;e.preventDefault();if($('newbook').open||$('login').open)return;const r=view==='book'&&books[cur]?.real;$('drop').textContent=r?`Slipp bildene for å legge dem til i ${books[cur].t}`:'Slipp bildene for å lage en ny bok';$('drop').classList.add('on')});
+addEventListener('drop',()=>$('drop').classList.remove('on'),true);addEventListener('dragend',()=>$('drop').classList.remove('on'));
 addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('on')});
 addEventListener('drop',e=>{if(!isAdmin())return;e.preventDefault();$('drop').classList.remove('on');if($('newbook').open)return;const f=[...e.dataTransfer.files];if(view==='book'&&books[cur].real)newBook(f,books[cur]);else newBook(f)});
 
@@ -705,6 +706,7 @@ $('nbDrop').ondragover=e=>{e.preventDefault();e.stopPropagation();$('nbDrop').cl
 $('nbDrop').ondragleave=()=>$('nbDrop').classList.remove('on');
 $('nbDrop').ondrop=e=>{e.preventDefault();e.stopPropagation();$('nbDrop').classList.remove('on');addFiles(e.dataTransfer.files)};
 $('nbCancel').onclick=()=>$('newbook').close();
+$('newbook').addEventListener('close',()=>$('drop').classList.remove('on'));
 $('nbForm').onsubmit=async e=>{
   e.preventDefault();if(!pending.length){$('nbMsg').textContent='Dra inn minst ett bilde.';return}
   const fd=new FormData($('nbForm')),meta=addTo?{}:{tittel:fd.get('tittel').trim(),beskrivelse:fd.get('beskrivelse').trim(),ar:+fd.get('ar')||new Date().getFullYear(),sted:fd.get('sted').trim(),iso:+fd.get('iso')||0,oppsett:+fd.get('oppsett'),farge:fd.get('farge')};
