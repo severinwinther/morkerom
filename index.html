@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MØRKEROM</title>
+<meta name="description" content="MØRKEROM: fotobøker av Brage og Severin.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+<style>
+@font-face{font-family:"Archivo";src:url("fonts/archivo.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("fonts/plex-mono-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("fonts/plex-mono-500.woff2") format("woff2");font-weight:500;font-display:swap}
+/* VOICE occasion, hushed: a photographer's portfolio in black and white, the pictures speak
+   IDEA a shelf of hand-bound photobooks in a darkroom: rolls, frames, contact sheets, safelight
+   PICTURE a flat sheet, every photo across one spread; the corner folds over to turn, the back carries the next photo, like one spread
+   COLOUR paper grey and ink black by day, black and silver in the darkroom, one safelight red for the current frame
+   TYPE Inter Tight for words, IBM Plex Mono for frame numbers and exposure data like edge print
+   LAYOUT title and frame counter on one line, book centred, caption and exposure under, film strip across the foot; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#000000,#ffffff);--mute:light-dark(rgba(0,0,0,.55),rgba(255,255,255,.55));--line:light-dark(rgba(0,0,0,.18),rgba(255,255,255,.2));--safe:#d8331f;--bwf:saturate(1);--pw:300px;--ph:390px;--shadow:light-dark(rgba(0,0,0,.35),rgba(0,0,0,.8))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root.mkl{color-scheme:light!important}:root.mkd{color-scheme:dark!important}
+.bw{--bwf:grayscale(1) contrast(1.18)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Archivo",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;transition:background .4s,color .4s}
+button{font:inherit;color:inherit}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{width:min(100% - 32px,1240px);margin-inline:auto}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding-block:14px;border-bottom:1px solid var(--line)}
+.tgs{justify-content:flex-end}
+.logo{border:0;background:none;cursor:pointer;font-weight:800;font-size:28px;letter-spacing:-.01em;line-height:1;padding:6px 10px;display:inline-flex;align-items:center;gap:10px;color:var(--ink)}
+.logo svg{width:20px;height:20px;fill:currentColor}
+footer,.roll,.exif,.lbl .mono,.tg,.cvr .m,.sp .sv span{text-transform:uppercase;letter-spacing:.02em}
+footer{font:400 12px "IBM Plex Mono",monospace}
+.lbl{text-transform:uppercase;font-weight:700}
+.sp.plus{opacity:.5;background:none;border:1px dashed var(--ink);color:var(--ink);font:300 34px/1 "Archivo",sans-serif;display:grid;place-items:center}
+.sp.plus:hover{opacity:1}
+.dlg{width:min(560px,calc(100% - 32px))}
+.dlg form{display:grid;gap:12px}
+.dlg label{display:grid;gap:4px;font:400 12px "IBM Plex Mono",monospace;text-transform:uppercase;color:var(--mute)}
+.dlg input,.dlg textarea,.dlg select{font:16px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:9px 10px;min-height:44px}
+.dlg textarea{min-height:70px;resize:vertical}
+.dlg .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.drop2{border:1px dashed var(--ink);padding:22px;text-align:center;cursor:pointer;font:400 13px "IBM Plex Mono",monospace;text-transform:uppercase}
+.drop2.on{background:var(--ink);color:var(--bg)}
+.thl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.thl li{position:relative;aspect-ratio:1}
+.thl img{width:100%;height:100%;object-fit:cover;filter:var(--bwf)}
+.thl button{position:absolute;top:2px;right:2px;width:24px;height:24px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.msg{font:400 13px "IBM Plex Mono",monospace;min-height:1.4em;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font:400 13px "IBM Plex Mono",monospace;z-index:100}
+.btn{border-radius:0}
+.mark{font-weight:600;font-size:18px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.mark span{font:400 13px "IBM Plex Mono",monospace;color:var(--mute)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+.lk{height:44px;padding:0 12px;border:0;background:none;cursor:pointer;font-size:15px;color:var(--mute);border-radius:2px}
+.lk:hover,.lk[aria-current=true]{color:var(--ink)}
+.lk[aria-current=true]{box-shadow:inset 0 -2px 0 var(--ink)}
+.tg{height:34px;padding:0 10px;border:1px solid var(--line);background:none;cursor:pointer;font:500 13px "IBM Plex Mono",monospace;border-radius:2px;display:inline-flex;align-items:center;gap:7px;margin-block:5px}
+.tg i{width:8px;height:8px;border-radius:50%;border:1px solid currentColor}
+.tg[aria-pressed=true] i{background:var(--safe);border-color:var(--safe)}
+button:focus-visible{outline:2px solid var(--safe);outline-offset:2px}
+.btn{height:44px;padding:0 16px;border:1px solid var(--ink);background:none;cursor:pointer;font-size:15px;border-radius:2px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:background .15s,color .15s}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.fill{background:var(--ink);color:var(--bg)}
+.btn.fill:hover{background:none;color:var(--ink)}
+.btn[disabled]{opacity:.3;pointer-events:none}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-top:26px}
+.head h1{font-weight:600;font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.025em;margin:0}
+.head>div:first-child:has(h1[hidden]) .roll{margin:0 0 8px}
+.head .roll{font:400 13px "IBM Plex Mono",monospace;color:var(--mute);margin-bottom:6px}
+.fc{text-align:right;font-family:"IBM Plex Mono",monospace;line-height:1}
+.fc b{font-weight:500;font-size:clamp(34px,4.6vw,52px);letter-spacing:-.03em}
+.fc span{color:var(--mute);font-size:15px}
+.fc small{display:block;color:var(--mute);font-size:12px;margin-top:6px}
+main{flex:1;display:flex;flex-direction:column}
+.view{display:none;flex:1;flex-direction:column}
+.view.on{display:flex}
+/* book */
+.stage{position:relative;width:100%;height:calc(var(--ph) + 64px);perspective:2400px;perspective-origin:50% 25%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.book{position:absolute;left:50%;top:26px;width:0;height:var(--ph);transform-style:preserve-3d;transform:rotateX(10deg) translateX(var(--shift,0px));transition:transform .95s cubic-bezier(.42,.05,.25,1)}
+.pg{position:absolute;top:0;width:var(--pw);height:var(--ph);background-color:#d9d9d6;background-repeat:no-repeat;overflow:hidden;filter:var(--bwf)}
+.pg::after{content:"";position:absolute;inset:0;pointer-events:none}
+.pg.L{left:calc(var(--pw) * -1);border-radius:3px 1px 1px 3px}
+.pg.R{left:0;border-radius:1px 3px 3px 1px}
+.pg.L::after{background:linear-gradient(to left,rgba(0,0,0,.4),rgba(0,0,0,.1) 5%,rgba(255,255,255,.07) 9%,transparent 16%)}
+.pg.R::after{background:linear-gradient(to right,rgba(0,0,0,.4),rgba(0,0,0,.1) 5%,rgba(255,255,255,.07) 9%,transparent 16%)}
+.pg.cov{filter:none;background:var(--cloth,#111);color:var(--clothInk,#eee);--cvw:var(--pw);border-radius:2px 4px 4px 2px}
+.pg.cov::after{background:linear-gradient(to right,rgba(0,0,0,.45),rgba(255,255,255,.1) 3%,rgba(0,0,0,.2) 5%,transparent 8%),radial-gradient(120% 90% at 30% 10%,rgba(255,255,255,.08),transparent 60%)}
+.cov .ct{font-weight:600;font-size:calc(var(--pw) * .1);line-height:1.02;letter-spacing:-.02em}
+.cov .cm{font:400 calc(max(11px,var(--pw) * .036)) "IBM Plex Mono",monospace;opacity:.7;display:flex;justify-content:space-between}
+.front{cursor:pointer}
+.edge{transition:transform .95s cubic-bezier(.42,.05,.25,1),opacity .6s,filter .95s}
+.edge.R{transform-origin:0 50%}
+.edge.L{transform-origin:100% 50%}
+.edge::before{content:"";position:absolute;top:0;bottom:0;width:2px;background:#f4f4f1;z-index:1}
+.edge.R::before{right:0}.edge.L::before{left:0}
+.board{position:absolute;top:-5px;height:calc(var(--ph) + 10px);width:calc(var(--pw) + 7px);background:var(--cloth,#111);transition:opacity .5s}
+.board.R{left:0;border-radius:1px 4px 4px 1px;transform:translateZ(var(--bz,-64px));transition:transform .95s cubic-bezier(.42,.05,.25,1)}
+.board.L{left:calc(var(--pw) * -1 - 7px);border-radius:4px 1px 1px 4px;transform:translateZ(var(--bz,-64px))}
+.floor{position:absolute;left:50%;top:calc(26px + var(--ph) - 4px);width:calc(var(--pw) * 2.4);height:40px;transform:translateX(-50%);background:radial-gradient(closest-side,var(--shadow),transparent);filter:blur(5px);pointer-events:none}
+.leaf{position:absolute;top:0;left:0;width:var(--pw);height:var(--ph);transform-origin:0 50%;transform-style:preserve-3d;z-index:50}
+.leaf.back{left:calc(var(--pw) * -1);transform-origin:100% 50%}
+.leaf .pg{left:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.leaf .pg.L{transform:rotateY(180deg)}
+.leaf.back .pg.R{transform:rotateY(180deg)}
+.leaf .sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,rgba(0,0,0,.35),transparent 70%);opacity:0}
+.cap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding-block:6px 28px}
+.cap .exif{grid-column:2}
+.prevrow{grid-column:1;grid-row:1}
+.cap h2{font-weight:600;font-size:22px;line-height:1.15;margin:0;letter-spacing:-.01em}
+.cap p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.exif{font:400 13px "IBM Plex Mono",monospace;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;white-space:nowrap}
+.exif b{font-weight:500;color:var(--ink)}
+/* film strip */
+.film{background:#111;color:#cfc8b2;position:relative;padding:20px 0}
+.film::before,.film::after{content:"";position:absolute;left:0;right:0;height:7px;background:repeating-linear-gradient(to right,transparent 0 9px,#e8e8e5 9px 16px,transparent 16px 24px);opacity:.85}
+.film::before{top:6px}.film::after{bottom:6px}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.fr{flex:none;scroll-snap-align:center;border:0;padding:0;background:none;cursor:pointer;color:inherit;text-align:left}
+.fr .im{width:132px;aspect-ratio:1.56;background-repeat:no-repeat;filter:var(--bwf);opacity:.62;transition:opacity .2s}
+.fr:hover .im{opacity:.9}
+.fr[aria-current=true] .im{opacity:1;outline:2px solid #f2f2ee;outline-offset:2px}
+.fr span{display:block;font:400 11px "IBM Plex Mono",monospace;margin-top:6px;color:#bfb79e;white-space:nowrap}
+.fr[aria-current=true] span{color:var(--safe)}
+/* shelf: a row of spines, the centre book turns to face you */
+.slider{position:relative;flex:1;min-height:clamp(320px,58vh,560px);overflow:hidden;touch-action:pan-y;outline:none;cursor:grab}
+.slider:focus-visible{box-shadow:inset 0 0 0 2px var(--safe)}
+.sp{position:absolute;left:50%;top:50%;height:var(--h);width:var(--w);transform:translate(var(--x),-50%);transition:transform .6s cubic-bezier(.3,.1,.2,1),width .6s cubic-bezier(.3,.1,.2,1),height .6s cubic-bezier(.3,.1,.2,1),opacity .45s;background:var(--cloth);color:var(--clothInk);border:0;padding:0;cursor:pointer;overflow:hidden;opacity:.34;border-radius:1px 2px 2px 1px}
+.sp:hover{opacity:.6}
+.sp.sel{opacity:1}
+.sp.go{transform:translate(var(--x),-50%) scale(1.05)}
+.sp .sv{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;writing-mode:vertical-rl;transform:rotate(180deg);padding:10px 0;transition:opacity .3s;white-space:nowrap}
+.sp .sv b{font-weight:600;font-size:var(--fs);letter-spacing:-.02em;line-height:1}
+.sp .sv span{font:400 10px "IBM Plex Mono",monospace;opacity:.7}
+.sp .cv{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);--cvw:var(--cw);opacity:0;transition:opacity .35s}
+.sp .cv::after{content:none}
+
+
+.cvr{position:absolute;inset:0;padding:calc(var(--cvw) * .09) calc(var(--cvw) * .08) calc(var(--cvw) * .09) calc(var(--cvw) * .13);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;color:var(--clothInk);text-align:left}
+.cvr .ph,.sp .ph{position:absolute;inset:0;background-repeat:no-repeat;opacity:.24;filter:var(--bwf);pointer-events:none}
+.cvr>:not(.ph){position:relative}
+.cvr .m{font:400 max(10px,calc(var(--cvw) * .042)) "IBM Plex Mono",monospace;display:flex;justify-content:space-between;gap:8px}
+.cvr .m span{opacity:.8}
+.cvr .t{font-weight:600;letter-spacing:-.03em;line-height:.9;overflow-wrap:anywhere}
+.cvr .n{display:none}
+.lay-0{justify-content:flex-start}.lay-0 .m.b{order:2;margin-top:auto;margin-bottom:calc(var(--cvw) * .04)}.lay-0 .t{order:3;font-size:calc(var(--cvw) * .23)}
+.lay-1 .t{position:absolute!important;inset:-3% -4% -6% 2%;font-size:calc(var(--cvw) * .5);line-height:.76;letter-spacing:-.06em;word-break:break-all;opacity:.92}
+.lay-1 .m{z-index:1}.lay-1 .m span{background:var(--cloth);padding:1px 4px;opacity:1}
+.lay-2 .t{position:absolute!important;left:calc(var(--cvw) * .1);bottom:calc(var(--cvw) * .08);writing-mode:vertical-rl;transform:rotate(180deg);font-size:calc(var(--cvw) * .21);white-space:nowrap}
+.lay-2 .m{flex-direction:column;align-items:flex-end;text-align:right}
+.lay-3 .n{display:block;position:absolute!important;left:calc(var(--cvw) * .09);bottom:calc(var(--cvw) * .02);font:500 calc(var(--cvw) * .66)/.8 "IBM Plex Mono",monospace;letter-spacing:-.08em}
+.lay-3 .t{font-size:calc(var(--cvw) * .09);margin-top:calc(var(--cvw) * .05);margin-bottom:auto}.lay-3 .m.b{display:none}
+.lay-4 .t{font-size:calc(var(--cvw) * .075);align-self:center;text-align:center;letter-spacing:-.01em}.lay-4 .m{font-size:max(9px,calc(var(--cvw) * .034))}
+.sp.sel .sv{opacity:0}.sp.sel .cv{opacity:1;transition-delay:.15s}
+.sp .sv{z-index:1}
+.sp.p1{background-image:repeating-linear-gradient(transparent 0 6px,rgba(127,127,127,.25) 6px 7px)}
+.sp.p2{background-image:radial-gradient(rgba(127,127,127,.35) 1px,transparent 1.5px);background-size:6px 6px}
+.sp.p3{background-image:linear-gradient(to right,transparent 46%,rgba(127,127,127,.35) 46% 54%,transparent 54%)}
+.sp.sel{background-image:none}
+.lbl{border:0;background:none;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;margin:0 auto 6vh;font-size:20px;line-height:1.2;padding:6px 14px}
+.lbl .mono{display:flex;gap:18px;font-size:20px;color:var(--mute)}
+.lbl .mono b{font-weight:400;color:var(--ink)}
+.lbl i{font-style:normal}
+/* contact sheet */
+.sheet{background:#121212;color:#cfc8b2;padding:clamp(18px,3vw,36px);margin-block:24px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:26px 18px}
+.th{border:0;padding:0;background:none;cursor:pointer;text-align:left;color:inherit;position:relative}
+.th .im{aspect-ratio:1.56;background-repeat:no-repeat;filter:var(--bwf)}
+.th b{display:block;font:500 12px "IBM Plex Mono",monospace;margin-top:8px;color:#d9d2bc}
+.th span{font:400 12px "IBM Plex Mono",monospace;color:#8f897a}
+.th.cur::after{content:"";position:absolute;inset:-9px -8px 22px -10px;border:3px solid var(--safe);border-radius:46% 52% 44% 50% / 18% 22% 16% 20%;transform:rotate(-1.2deg);opacity:.9;pointer-events:none}
+.th:hover .im{outline:1px solid #f2f2ee;outline-offset:2px}
+footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:14px;color:var(--mute);font-size:13px}
+dialog{border:1px solid var(--ink);border-radius:2px;background:var(--bg);color:var(--ink);max-width:min(520px,calc(100% - 32px));padding:28px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font-weight:600;font-size:30px;line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
+dialog p{margin:0 0 12px}
+dialog dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 18px;font-size:14px}
+dialog dt{font-family:"IBM Plex Mono",monospace;color:var(--mute)}
+dialog dd{margin:0}
+.drop{position:fixed;inset:0;background:rgba(0,0,0,.8);color:#eee;display:none;place-items:center;font-size:24px;z-index:99;pointer-events:none}
+.drop.on{display:grid}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font:400 13px "IBM Plex Mono",monospace}
+/* flat leporello: one long sheet folded back and forth, no spine, no depth */
+.book{transform:translateX(var(--shift,0px))}
+.floor,.board,.edge,.leaf .sh{display:none}
+.pg,.pg.L,.pg.R,.pg.cov{border-radius:0}
+.pg.L::after{background:none;border-right:1px solid color-mix(in srgb,var(--ink) 45%,transparent)}
+.pg.R::after{background:none;border-left:1px solid color-mix(in srgb,var(--ink) 45%,transparent)}
+.pg.cov::after{background:none;border:0}
+.cvr .ph{opacity:.24}
+/* unfold */
+.lf{position:absolute;top:calc(var(--ph) * -.1);height:calc(var(--ph) * 1.2);background:#101112;overflow:hidden;pointer-events:none}
+.lv{position:absolute;top:calc(var(--ph) * .1);width:var(--pw);height:var(--ph)}
+.lv>.pg{left:0;top:0;width:100%;height:100%}
+.gr{position:absolute;inset:0;mix-blend-mode:soft-light;background-size:160px;opacity:0;pointer-events:none}
+/* flat page flip */
+.book.fb{position:absolute;left:50%;top:26px;margin-left:calc(var(--pw) * -1);width:calc(var(--pw) * 2);height:var(--ph);transform:translateX(var(--shift,0px));transition:transform .5s cubic-bezier(.32,.72,0,1);touch-action:pan-y;cursor:grab}
+.book.fb:active{cursor:grabbing}
+.pp{position:absolute;top:0;width:var(--pw);height:var(--ph);overflow:hidden;transform-origin:0 0}
+.pp>.pg{left:0;top:0;width:100%;height:100%}
+.pp.bk>.pg{transform:scaleX(-1)}
+.spn{position:absolute;top:0;bottom:0;left:calc(var(--pw) - .5px);width:1px;background:rgba(140,140,140,.75);pointer-events:none}
+.fl{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.fl polygon{fill:none;stroke:rgba(140,140,140,.85);stroke-width:1}
+@media(max-width:700px){
+.cap{grid-template-columns:minmax(0,1fr)}
+.top{grid-template-columns:minmax(0,1fr);justify-items:center;gap:6px}.top .hsp{display:none}.tgs{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.edge,.sp,.book{transition:none}}
+</style>
+</head>
+<body class="bw">
+<header class="wrap top">
+  <span class="hsp"></span>
+  <button class="logo" id="nArk" aria-label="MØRKEROM, til arkivet"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6.5" height="14"/><rect x="9" y="1.5" width="5.5" height="13" fill="none" stroke="currentColor" stroke-width="1"/></svg><span>MØRKEROM</span></button>
+  <nav hidden>
+    <button class="lk" id="nBok">Bok</button>
+    <button class="lk" id="nKon">Kontaktark</button>
+    <button class="lk" id="nOm">Om</button>
+  </nav>
+  <div class="row tgs">
+    <button class="tg" id="tBW" aria-pressed="true" title="Vis bildene i sort/hvitt eller farge"><i></i>S/H</button>
+    <button class="tg" id="tDark" aria-pressed="false" title="Mørk visning"><i></i>Negativ</button>
+  </div>
+</header>
+
+<main>
+  <section class="view" id="vShelf">
+    <div class="slider" id="shelf" tabindex="0" aria-label="Bøker, bruk piltastene"></div>
+    <button class="lbl" id="bOpen"><span id="sTitle"></span><span class="mono"><i>→</i><b id="sNum"></b></span></button>
+    <span hidden id="shRoll"></span><span hidden id="shN"></span><span hidden id="sDesc"></span><button hidden id="bUp"></button>
+  </section>
+
+  <section class="view" id="vBook">
+    <div class="wrap head">
+      <div><div class="roll" id="bRoll"></div><h1 id="bTitle" hidden></h1></div>
+      <div class="fc"><b id="fN">00</b><span id="fT"> / 07</span><small id="fS" hidden>Bilde</small></div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="floor"></div>
+      <div class="book" id="book"></div>
+      <div class="load" id="load">Fremkaller …</div>
+    </div>
+    <div class="wrap cap">
+      <div hidden><h2 id="cT"></h2><p id="cP"></p></div>
+      <div class="exif" id="cE"></div>
+      <div class="row prevrow">
+        <button class="btn" id="bPrev" aria-label="Til arkivet"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="btn" id="bClose" hidden>Lukk boka</button><button class="btn" id="bAdd" hidden>+ Bilder</button>
+        <button class="btn fill" id="bNext" hidden>Spol frem<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="film" hidden><div class="strip" id="strip"></div></div>
+  </section>
+
+  <section class="view" id="vSheet">
+    <div class="wrap head">
+      <div><div class="roll" id="kRoll"></div><h1>Kontaktark</h1></div>
+      <div class="fc"><b id="kN">07</b><span> bilder</span><small>Rødt merke er bildet du står på</small></div>
+    </div>
+    <div class="wrap"><div class="sheet" id="sheet"></div></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>© 2026 MØRKEROM</span>
+  <span>Brage &amp; Severin</span><span id="demoNote" hidden>Eksempelbøker til de første er lagt inn</span>
+</footer>
+
+<dialog id="about">
+  <h2>Om</h2>
+  <p>Hver serie er bundet som en bok. Bildene trykkes over to sider, og hvert blad bærer slutten på ett bilde på forsiden og begynnelsen på det neste på baksiden, slik at serien henger sammen når du blar.</p>
+  <dl>
+    <dt>Spol frem</dt><dd>Neste oppslag (pil høyre, sveip, eller trykk på høyre side)</dd>
+    <dt>Kontaktark</dt><dd>Alle bildene i boka på ett ark</dd>
+    <dt>Fremkall</dt><dd>Lag en bok av dine egne bilder, de blir bare i nettleseren</dd>
+    <dt>S/H</dt><dd>Sort/hvitt eller farge</dd>
+    <dt>Negativ</dt><dd>Mørk visning</dd>
+  </dl>
+  <p style="color:var(--mute);font-size:14px">Kontaktinformasjon og en ekte presentasjon kommer i neste utkast.</p>
+  <form method="dialog"><button class="btn fill">Lukk</button></form>
+</dialog>
+<dialog id="newbook" class="dlg">
+  <h2 id="nbHead">Ny bok</h2>
+  <form id="nbForm">
+    <div id="nbMeta" style="display:grid;gap:12px">
+      <label>Tittel<input name="tittel" id="nbT" autocomplete="off"></label>
+      <label>Beskrivelse<textarea name="beskrivelse" id="nbD"></textarea></label>
+      <div class="two">
+        <label>Sted<input name="sted" id="nbS"></label>
+        <label>År<input name="ar" id="nbA" inputmode="numeric"></label>
+        <label>ISO<input name="iso" id="nbI" inputmode="numeric"></label>
+      </div>
+      <div class="two">
+        <label>Omslag<select name="oppsett" id="nbO"><option value="0">Stor tittel nederst</option><option value="1">Bokstaver fyller siden</option><option value="2">Stående tittel</option><option value="3">Stort rullnummer</option><option value="4">Liten tittel i midten</option></select></label>
+        <label>Farge<select name="farge" id="nbF"><option value="sort">Sort</option><option value="hvit">Hvit</option><option value="gra">Grå</option><option value="mork">Mørk grå</option></select></label>
+      </div>
+    </div>
+    <div class="drop2" id="nbDrop">Dra bildene hit, eller trykk for å velge</div>
+    <input type="file" id="nbFile" accept="image/*" multiple hidden>
+    <p class="msg" id="nbCount"></p>
+    <ul class="thl" id="nbList"></ul>
+    <p class="msg" id="nbMsg" aria-live="polite"></p>
+    <div class="row"><button type="button" class="btn" id="nbCancel">Avbryt</button><button class="btn fill" id="nbSave">Lagre i repoet</button></div>
+  </form>
+</dialog>
+<dialog id="login" class="dlg">
+  <h2>Rediger</h2>
+  <p style="font-size:14px">Lim inn en GitHub-nøkkel med skrivetilgang til innholdet i repoet. Den lagres bare i denne nettleseren.</p>
+  <form id="lgForm">
+    <label>Nøkkel<input name="token" id="lgT" type="password" autocomplete="off"></label>
+    <div class="two"><label>Repo<input name="repo" id="lgR" value="severinwinther/morkerom"></label><label>Gren<input name="branch" id="lgB" value="main"></label></div>
+    <p class="msg" id="lgMsg" aria-live="polite"></p>
+    <div class="row"><button type="button" class="btn" id="lgCancel">Avbryt</button><button type="button" class="btn" id="lgOut">Logg ut</button><button class="btn fill">Logg inn</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<div class="drop" id="drop">Slipp bildene for å lage en bok</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PW=420,PH=540;
+const SERIES=[
+ {id:'fjordlys',t:'Fjordlys',d:'Ett døgn langs en fjord, fra blått morgenlys til seint kveldslys.',cloth:'#141414',ink:'#ecebe6',kind:'fjord',iso:400,
+  sky:[[0,'#1d2a4d','#e7a0a0'],[.3,'#4f78b5','#f7d6a8'],[.6,'#6fa4d6','#e9f0f2'],[.85,'#3b4f8c','#f5a25d'],[1,'#22254d','#c4637a']],
+  caps:[['Blåtime','Hardanger','2025'],['Første lys','Hardanger','2025'],['Speil','Ulvik','2025'],['Middag','Eidfjord','2025'],['Nedover','Eidfjord','2025'],['Gull','Kinsarvik','2025'],['Etterglød','Kinsarvik','2025']]},
+ {id:'kystlinje',t:'Kystlinje',d:'Svaberg, tåke og hav på vei nordover.',cloth:'#f1f0ec',ink:'#111',kind:'coast',iso:125,
+  sky:[[0,'#93a7ad','#dfe4df'],[.35,'#7f98a6','#eef0ea'],[.7,'#5d7686','#cfd8d3'],[1,'#3f5566','#e3c9a3']],
+  caps:[['Tåkebanken','Lista','2024'],['Svaberg','Lista','2024'],['Havgap','Jæren','2024'],['Brenning','Jæren','2024'],['Lavt vann','Stad','2024'],['Mot nord','Stad','2024'],['Siste lys','Runde','2024']]},
+ {id:'nattby',t:'Nattby',d:'Byen mellom midnatt og soloppgang, sett fra vannet.',cloth:'#2a2a2a',ink:'#ecebe6',kind:'city',iso:3200,
+  sky:[[0,'#06081a','#1b2350'],[.45,'#0d1236','#3a2f6b'],[.8,'#1f2456','#a2557a'],[1,'#3a4a8a','#f0a46c']],
+  caps:[['Midnatt','Bjørvika','2026'],['Kai','Bjørvika','2026'],['Lyskryss','Sørenga','2026'],['Stille','Sørenga','2026'],['Vakt','Akerbrygge','2026'],['Gry','Akerbrygge','2026'],['Morgen','Filipstad','2026']]},
+ {id:'vidde',t:'Vidde',d:'Vinter over høyfjellet, snø, vind og lave skyer.',cloth:'#8d8d89',ink:'#0e0e0e',kind:'snow',iso:100,
+  sky:[[0,'#c9d6e6','#f4f1ec'],[.4,'#9db4d0','#eef1f5'],[.75,'#b8b3cc','#f2e2dc'],[1,'#7f86ad','#f0c6b8']],
+  caps:[['Kvitt','Hardangervidda','2023'],['Spor','Finse','2023'],['Rygg','Finse','2023'],['Fokk','Haugastøl','2023'],['Kam','Haugastøl','2023'],['Varde','Dyranut','2023'],['Kveld','Dyranut','2023']]},
+ {id:'havn',t:'Havn',d:'Kaier, fortøyninger og morgentåke.',cloth:'#1c1c1c',ink:'#ecebe6',kind:'coast',iso:400,
+  sky:[[0,'#b7bcc0','#e9ebe8'],[.5,'#9aa4ab','#f1f1ec'],[1,'#7c8a96','#ddd2c0']],
+  caps:[['Fortøyd','Bergen','2025'],['Tåke','Bergen','2025'],['Kai 7','Ålesund','2025'],['Fendere','Ålesund','2025'],['Gjennom','Kristiansund','2025'],['Bølgebryter','Kristiansund','2025'],['Utløp','Måløy','2025']]},
+ {id:'speil',t:'Speil',d:'Vindstille vann og alt som speiler seg i det.',cloth:'#dcdbd6',ink:'#111',kind:'fjord',iso:100,
+  sky:[[0,'#f0d9c8','#fbf3ea'],[.5,'#c7d6e6','#f4f6f4'],[1,'#8ea2c8','#f2d0b4']],
+  caps:[['Stille','Lærdal','2022'],['Dobbel','Lærdal','2022'],['Flate','Aurland','2022'],['Linje','Aurland','2022'],['Vann','Flåm','2022'],['Glass','Flåm','2022'],['Ro','Undredal','2022']]},
+ {id:'gater',t:'Gater',d:'Våte gater og lys i vinduer etter stengetid.',cloth:'#3a3a3a',ink:'#ecebe6',kind:'city',iso:1600,
+  sky:[[0,'#0a0a1a','#25253f'],[.5,'#14142c','#3c3050'],[1,'#22243e','#6a5266']],
+  caps:[['Stengt','Grünerløkka','2024'],['Regn','Grünerløkka','2024'],['Trikk','Torshov','2024'],['Vindu','Torshov','2024'],['Bro','Vaterland','2024'],['Gatelys','Vaterland','2024'],['Hjem','Tøyen','2024']]},
+ {id:'topp',t:'Topp',d:'Over tregrensen i februar, der luften er tynn.',cloth:'#5e5e5b',ink:'#f2f2ee',kind:'snow',iso:200,
+  sky:[[0,'#a9bdd8','#f3f3f1'],[.5,'#7f9cc6','#eef2f6'],[1,'#c2b7cc','#f6e6dc']],
+  caps:[['Opp','Jotunheimen','2026'],['Egg','Jotunheimen','2026'],['Skavl','Jotunheimen','2026'],['Hvitt','Valdres','2026'],['Ned','Valdres','2026'],['Lys','Valdres','2026'],['Tilbake','Valdres','2026']]}
+];
+let books=SERIES.map(s=>({...s,n:s.caps.length,url:null}));
+let cur=0,spread=-1,busy=false,shelfSel=3,view='shelf';
+const DUR=950,EASE='cubic-bezier(.42,.05,.25,1)';
+const pad=n=>String(n).padStart(2,'0');
+function exif(b,i){if(b.real){const x=b.bilder[i];return x?.exif?x.exif.split('·').map(t=>t.trim()):(b.iso?[`ISO ${b.iso}`]:null)}if(!b.iso)return null;const L=[35,50,50,28,85,50,35],F=['2.8','4','5.6','8','11','8','5.6'],S=['1/60','1/125','1/250','1/500','1/30','1/125','1/15'];const h=(i*7+b.n+b.iso)%7;return[`${L[h]} mm`,`f/${F[(h+i)%7]}`,`${S[(h+2*i)%7]} s`,`ISO ${b.iso}`]}
+/* ---------- panorama generation: one continuous picture per book ---------- */
+function rng(seed){let s=seed%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647}
+function hex(c){return[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]}
+function mix(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t))}
+function css(c,a=1){return`rgba(${c[0]},${c[1]},${c[2]},${a})`}
+function skyAt(stops,t){
+  let i=0;while(i<stops.length-2&&t>stops[i+1][0])i++;
+  const a=stops[i],b=stops[i+1],k=Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0])));
+  return[mix(hex(a[1]),hex(b[1]),k),mix(hex(a[2]),hex(b[2]),k)];
+}
+function wave(r,n,amp){const w=[];for(let i=0;i<n;i++)w.push({f:(.0008+r()*.006)*(1+i*.9),p:r()*7,a:amp/(1+i*.8)});return x=>w.reduce((s,o)=>s+Math.sin(x*o.f+o.p)*o.a,0)}
+function paint(b){
+  const n=b.n,W=PW*2*n,H=PH,c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d'),r=rng(b.id.length*977+13),step=2;
+  const hz=b.kind==='snow'?H*.74:b.kind==='city'?H*.66:H*.6;
+  const layers=b.kind==='snow'?[[.40,'#ffffff',.5,40],[.24,'#e9eef5',.35,32],[.1,'#5c6680',.15,18]]
+    :b.kind==='city'?[[.3,'#2a2f5e',.5,16]]
+    :b.kind==='coast'?[[.3,'#6f8590',.55,30],[.14,'#3f525a',.25,22]]
+    :[[.42,'#8fa0c4',.6,38],[.27,'#4a5a82',.35,32],[.13,'#283152',.1,22]];
+  const L=layers.map(([dep,col,haze,amp],i)=>({y:hz-H*dep,c:hex(col),haze,fn:wave(rng(101+i*31+b.n),5,amp)}));
+  for(let x=0;x<W;x+=step){
+    const [top,bot]=skyAt(b.sky,x/W),gr=g.createLinearGradient(0,0,0,hz);
+    gr.addColorStop(0,css(top));gr.addColorStop(1,css(bot));g.fillStyle=gr;g.fillRect(x,0,step,hz+1);
+    for(const l of L){
+      const y=Math.max(H*.08,l.y+l.fn(x))+(b.kind==='snow'?Math.abs(l.fn(x*3.1))*.5:0),col=mix(l.c,bot,l.haze);
+      g.fillStyle=css(col);g.fillRect(x,y,step,hz-y+1);
+      if(b.kind==='snow'){g.fillStyle=css(mix(col,top,.25),.5);g.fillRect(x,y,step,6)}
+    }
+    if(b.kind==='snow'){const gg=g.createLinearGradient(0,hz,0,H);gg.addColorStop(0,css(mix([235,239,245],bot,.3)));gg.addColorStop(1,css(mix([200,208,225],top,.3)));g.fillStyle=gg;g.fillRect(x,hz,step,H-hz)}
+    else{
+      const wg=g.createLinearGradient(0,hz,0,H);wg.addColorStop(0,css(mix(bot,[20,24,40],.25)));wg.addColorStop(1,css(mix(top,[10,12,24],.45)));g.fillStyle=wg;g.fillRect(x,hz,step,H-hz);
+      const last=L[L.length-1],ry=last.y+last.fn(x);g.fillStyle=css(mix(last.c,[10,12,24],.35),.55);g.fillRect(x,hz,step,(hz-ry)*.7);
+    }
+  }
+  // sun / moon glows at fixed points along the series
+  const suns=b.kind==='city'?[[.04,.18,'#fdf3d0',10],[.97,.62,'#ffd29a',60]]:b.kind==='coast'?[[.93,.55,'#fff1d6',40]]:b.kind==='snow'?[[.88,.5,'#fff4ec',50]]:[[.08,.72,'#ffe1c4',40],[.84,.5,'#ffd27a',55]];
+  for(const[sx,sy,col,rad]of suns){const X=sx*W,Y=sy*hz,rg=g.createRadialGradient(X,Y,0,X,Y,rad*6);rg.addColorStop(0,css(hex(col),.95));rg.addColorStop(.18,css(hex(col),.5));rg.addColorStop(1,css(hex(col),0));g.globalCompositeOperation='screen';g.fillStyle=rg;g.fillRect(X-rad*6,0,rad*12,H);g.globalCompositeOperation='source-over';g.fillStyle=css(hex(col));g.beginPath();g.arc(X,Y,rad*.35,0,7);g.fill()}
+  if(b.kind==='city'){
+    let x=0;while(x<W){
+      const bw=18+r()*60,bh=30+r()*r()*230,y=hz-bh,t=x/W;
+      g.fillStyle=css(mix([14,16,36],skyAt(b.sky,t)[1],.12));g.fillRect(x,y,bw,bh+1);
+      for(let wy=y+6;wy<hz-6;wy+=9)for(let wx=x+4;wx<x+bw-5;wx+=8)if(r()<.32-t*.18){g.fillStyle=r()<.8?'rgba(255,205,130,.9)':'rgba(190,220,255,.85)';g.fillRect(wx,wy,3,4);g.fillStyle='rgba(255,200,120,.16)';g.fillRect(wx,hz+(hz-wy)*.5+r()*8,3,10+r()*24)}
+      x+=bw+r()*6;
+    }
+  }
+  if(b.kind!=='snow'){g.globalCompositeOperation='screen';for(let i=0;i<W/6;i++){const x=r()*W,y=hz+4+r()*(H-hz),l=6+r()*40;g.fillStyle=`rgba(255,240,220,${.05+r()*.12})`;g.fillRect(x,y,l,1)}g.globalCompositeOperation='source-over'}
+  if(b.kind==='snow'){g.fillStyle='rgba(90,100,130,.25)';for(let i=0;i<W/30;i++){const x=r()*W,y=hz+10+r()*(H-hz-10);g.fillRect(x,y,1.5,2+r()*4)}}
+  // film grain
+  const nC=document.createElement('canvas');nC.width=nC.height=128;const nx=nC.getContext('2d'),id=nx.createImageData(128,128);
+  for(let i=0;i<id.data.length;i+=4){const v=r()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=16}
+  nx.putImageData(id,0,0);g.fillStyle=g.createPattern(nC,'repeat');g.fillRect(0,0,W,H);
+  return new Promise(res=>c.toBlob(bl=>res(URL.createObjectURL(bl)),'image/jpeg',.86));
+}
+async function ensure(b){if(b.real){if(!b.url){await Promise.all(b.bilder.slice(0,3).map(x=>loadImg(x.src)));b.url=true}return b.url}if(!b.url)b.url=await paint(b);return b.url}
+
+
+/* ---------- pages: page p of 2n is the p-th slice of the panorama; p = -1 is the front cover ---------- */
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function slice(el,b,p){if(b.real)return realSlice(el,b,p);const pages=b.n*2;el.style.backgroundImage=`url(${b.url})`;el.style.backgroundSize=`${pages*100}% 100%`;el.style.backgroundPosition=`${pages>1?p/(pages-1)*100:0}% 0`}
+function face(el,b,p){
+  const cov=p===-1;el.classList.toggle('cov',cov);el.style.visibility=p<-1?'hidden':'';
+  if(cov){el.style.backgroundImage='';el.innerHTML=coverHTML(b)}
+  else{el.innerHTML='';if(p>=0)slice(el,b,p)}
+}
+const LAYS=[0,1,3,2,4,1,0,3];
+function coverHTML(b){
+  const i=books.indexOf(b),lay=b.lay??LAYS[i%LAYS.length],P=2*b.n;
+  const bg=coverBg(b),ph=bg?` style='${bg}'`:'';
+  return`<div class="cvr lay-${lay}"><i class="ph"${ph}></i><div class="m a"><span>Rull ${pad(i+1)}</span><span>${b.n} bilder</span></div><div class="n">${pad(i+1)}</div><div class="t">${esc(b.t)}</div><div class="m b"><span>MØRKEROM</span><span>${esc(b.caps[0]?.[2]||'')}</span></div></div>`;
+}
+function mk(cls,b,p){const d=document.createElement('div');d.className='pg '+cls;face(d,b,p);return d}
+function setCloth(el,b){el.style.setProperty('--cloth',b.cloth);el.style.setProperty('--clothInk',b.ink)}
+
+/* ---------- sizing ---------- */
+let Z={pw:300,off:12};
+function size(){
+  const vw=Math.min(innerWidth,1400),vh=innerHeight,off=Math.max(6,Math.min(16,vw*.013));
+  let pw=Math.min((vw-32-off*10-24)/2,Math.min(vh*.62,680)*.78);pw=Math.max(120,pw);
+  const r=document.documentElement.style;r.setProperty('--pw',pw+'px');r.setProperty('--ph',pw/.78+'px');
+  Z={pw,off};
+}
+
+/* ---------- unfold: one sheet hinged at the fold; its front is the right half of image N, its back the left half of image N+1 (after an unfold carousel Severin supplied) ---------- */
+const clamp01=x=>Math.max(0,Math.min(1,x)),reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,BANDS=4;
+let W=300,H=390,raf=0,vel=0,drag=null,afterCb=null,NOISE='';
+const M={cur:-1,target:-1,dir:1,p:0,active:false};
+function noiseUrl(){if(NOISE)return NOISE;const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),d=g.createImageData(160,160),r=rng(8);for(let i=0;i<d.data.length;i+=4){const v=r()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);return NOISE=c.toDataURL()}
+function paper(el,p){
+  const b=books[cur];if(el._p===p&&el._b===b)return;el._p=p;el._b=b;
+  el.style.display=p===undefined||p<-1?'none':'';if(p!==undefined&&p>=-1)face(el.firstChild,b,p);
+}
+function draw(){
+  const m=M,q=m.active?clamp01(m.p):0,bend=Math.sin(Math.PI*q),base=m.active?Math.min(m.cur,m.target):m.cur;
+  const shiftOf=s=>s<0?-W/2:0,bk=$('book'),pL=$('pL'),lf=$('lf');
+  bk.style.setProperty('--shift',(m.active?shiftOf(base)+(shiftOf(base+1)-shiftOf(base))*q:shiftOf(m.cur))+'px');
+  if(!m.active){paper(pL,2*m.cur);paper($('pR'),2*m.cur+1);pL.style.clipPath='none';lf.style.display='none';$('spn').style.display=m.cur>=0?'':'none';return}
+  const outer=W+W*Math.cos(Math.PI*q),left=Math.min(W,outer),w=Math.max(.01,Math.abs(outer-W)),back=q>.5,B=H*.1,b=bend*B;
+  paper(pL,2*base);paper($('pR'),2*base+3);pL.style.clipPath=`inset(0 ${W-left}px 0 0)`;
+  lf.style.display='';lf.style.left=left+'px';lf.style.width=w+'px';
+  lf.style.clipPath=back?`polygon(${w}px ${B}px,0px ${B-b}px,0px ${B+H+b}px,${w}px ${B+H}px)`:`polygon(0px ${B}px,${w}px ${B-b}px,${w}px ${B+H+b}px,0px ${B+H}px)`;
+  const p=back?2*base+2:2*base+1,strength=0,dir=m.dir<0?'left':'right';
+  lf.querySelectorAll('.lv').forEach((el,k)=>{
+    paper(el,p);el.style.left=(back?w-W:0)+'px';el.style.transformOrigin=back?'100% 0':'0 0';el.style.transform=`scaleX(${w/W})`;
+    if(k>0){const a=50+(k-1)*50/BANDS,z=50+k*50/BANDS,mk=`linear-gradient(to ${dir},transparent ${a}%,#000 ${z}%)`;el.style.webkitMaskImage=el.style.maskImage=mk;el.style.filter=`blur(${(strength*k/BANDS).toFixed(2)}px)`;el.style.display=strength>.3?'':'none'}
+  });
+  const gr=$('gr'),gm=`linear-gradient(to ${dir},transparent 50%,#000 100%)`;gr.style.opacity=reduced()?0:bend*.14;gr.style.webkitMaskImage=gr.style.maskImage=gm;
+  $('spn').style.display=base>=0||q>.5?'':'none';
+}
+function finish(t){
+  const m=M;m.cur=t===1?Math.max(m.cur,m.target):Math.min(m.cur,m.target);m.target=m.cur;m.active=false;m.p=0;vel=0;
+  spread=m.cur;draw();caption();save();const a=afterCb;afterCb=null;a&&a();
+}
+function settle(t){
+  cancelAnimationFrame(raf);if(Math.abs(t-M.p)>.0002)M.dir=t>M.p?1:-1;
+  if(reduced()){finish(t);return}
+  let last=performance.now();
+  const tick=now=>{const dt=Math.min(.032,(now-last)/1000);last=now;vel+=((t-M.p)*150-vel*25)*dt;M.p=clamp01(M.p+vel*dt);draw();
+    if(Math.abs(M.p-t)<.0002&&Math.abs(vel)<.005)finish(t);else raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick);
+}
+function begin(d){const m=M;if(m.active){m.dir=d;return true}const t=m.cur+d;if(t<-1||t>books[cur].n-1)return false;m.target=t;m.dir=d;m.p=d===1?0:1;m.active=true;draw();return true}
+function turn(d,after){cancelAnimationFrame(raf);if(!begin(d))return;afterCb=after||null;vel=0;settle(d===1?1:0)}
+function jump(i){if(M.active||i===spread)return;if(Math.abs(i-spread)===1)return turn(i-spread);spread=M.cur=M.target=i;draw();caption();save()}
+function build(){
+  size();W=Z.pw;H=Z.pw/.78;cancelAnimationFrame(raf);drag=null;M.cur=M.target=spread;M.active=false;M.p=0;
+  const b=books[cur],bk=$('book');setCloth(bk,b);bk.className='book fb';
+  bk.innerHTML='<div class="pp" id="pL" style="left:0"><div class="pg in"></div></div><div class="pp" id="pR"><div class="pg in"></div></div><div class="spn" id="spn"></div><div class="lf" id="lf">'+'<div class="lv"><div class="pg in"></div></div>'.repeat(BANDS+1)+'<div class="gr" id="gr"></div></div>';
+  $('pR').style.left=W+'px';$('gr').style.backgroundImage=`url(${noiseUrl()})`;
+  bk.style.transition='none';draw();bk.offsetWidth;bk.style.transition='';
+  bk.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;cancelAnimationFrame(raf);try{bk.setPointerCapture(e.pointerId)}catch(_){}drag={id:e.pointerId,x:e.clientX,start:M.p,last:e.clientX,time:performance.now(),speed:0,begun:M.active,moved:false};vel=0};
+  bk.onpointermove=e=>{
+    const d=drag;if(!d||d.id!==e.pointerId)return;const dx=d.x-e.clientX;
+    if(!d.begun){if(Math.abs(dx)<3||!begin(dx>0?1:-1))return;d.begun=true;d.start=M.p}
+    d.moved=true;const travel=Math.max(160,bk.clientWidth*.65),now=performance.now();
+    d.speed=(d.last-e.clientX)/Math.max(8,now-d.time)*1000/travel;if(Math.abs(d.last-e.clientX)>.5)M.dir=d.last>e.clientX?1:-1;
+    d.last=e.clientX;d.time=now;M.p=clamp01(d.start+dx/travel);draw();
+  };
+  const release=e=>{
+    const d=drag;drag=null;if(!d)return;
+    if(e&&!d.moved){if(M.active){settle(M.p>.5?1:0);return}const r=bk.getBoundingClientRect();turn(e.clientX-r.left>=r.width/2?1:-1);return}
+    if(!M.active)return;vel=performance.now()-d.time>100?0:Math.max(-3,Math.min(3,d.speed));settle(M.p+vel*.14>.5?1:0);
+  };
+  bk.onpointerup=release;bk.onpointercancel=()=>{if(drag)drag.speed=0;release()};bk.onlostpointercapture=()=>{if(drag)release()};
+  caption();
+}
+function caption(){
+  const b=books[cur],s=spread,c=b.caps[s];
+  $('fN').textContent=s<0?'00':pad(s+1);$('fT').textContent=' / '+pad(b.n);$('fS').textContent=s<0?'Omslag':'Bilde';
+  $('cT').textContent=s<0?b.t:c[0];$('cP').textContent=s<0?b.d:[c[1],c[2]].filter(Boolean).join(', ');
+  const e=s<0?null:exif(b,s);$('cE').innerHTML=e?e.map((x,i)=>i===e.length-1?`<b>${esc(x)}</b>`:`<span>${esc(x)}</span>`).join(''):'';$('bAdd').hidden=!(isAdmin()&&books[cur].real);
+  $('bNext').disabled=s>=b.n-1;$('bClose').disabled=s<0;
+  $('bNext').lastChild.previousSibling.textContent=s<0?'Slå opp':'Spol frem';
+  $('strip').querySelectorAll('.fr').forEach((f,i)=>f.setAttribute('aria-current',i===s));
+  const f=$('strip').children[Math.max(0,s)];if(f&&view==='book'){const st=$('strip');st.scrollTo({left:f.offsetLeft-st.clientWidth/2+f.offsetWidth/2,behavior:'smooth'})}
+}
+
+/* ---------- film strip, shelf, contact sheet ---------- */
+function strip(){
+  const b=books[cur];
+  $('strip').innerHTML=b.caps.map((c,i)=>`<button class="fr" data-i="${i}" aria-label="Bilde ${i+1}: ${esc(c[0])}"><div class="im"></div><span>${i*2+1} ▸ ${i*2+1}A  ${esc(c[0])}</span></button>`).join('');
+  $('strip').querySelectorAll('.fr').forEach(el=>{const i=+el.dataset.i,im=el.querySelector('.im');im.style.backgroundImage=`url(${b.url})`;im.style.backgroundSize=`${b.n*100}% 100%`;im.style.backgroundPosition=`${b.n>1?i/(b.n-1)*100:0}% 0`;el.onclick=()=>jump(i)});
+}
+function shelf(){
+  const s=$('shelf');
+  s.innerHTML=books.map((b,i)=>`<button class="sp" data-i="${i}" aria-label="${esc(b.t)}, rull ${pad(i+1)}"><i class="ph"></i><span class="sv"><b>${esc(b.t)}</b><span>${pad(i+1)}</span></span><span class="cv">${coverHTML(b)}</span></button>`).join('');
+  const els=[...s.children];
+  books.reduce((pr,b,i)=>pr.then(()=>ensure(b)).then(()=>{const el=els[i];if(!el||!el.isConnected)return;const sp=el.querySelector(':scope>.ph');if(b.real)sp.style.cssText=coverBg(b,true);else{sp.style.backgroundImage=`url(${b.url})`;sp.style.backgroundSize='auto 100%';sp.style.backgroundPosition=`${(i*37+20)%100}% 0`}el.querySelector('.cv').innerHTML=coverHTML(b)}),Promise.resolve());
+  s.querySelectorAll('.sp').forEach(el=>{const b=books[+el.dataset.i];setCloth(el,b);
+    el.onclick=()=>{if(moved)return;const i=+el.dataset.i;if(i===shelfSel)open(i);else pickShelf(i)}});
+  if(isAdmin()){s.insertAdjacentHTML('beforeend','<button class="sp plus" id="plusB" aria-label="Ny bok">+</button>');$('plusB').onclick=()=>{if(!moved)newBook()}}
+  $('demoNote').hidden=books.some(b=>b.real);
+  pickShelf(shelfSel);
+}
+function layShelf(){
+  const s=$('shelf');if(!s.children.length)return;
+  const ch=Math.max(220,Math.min(s.clientHeight*.78,430,innerWidth*.62/.74)),cw=ch*.74,gap=Math.max(5,ch*.02);
+  const els=[...s.querySelectorAll('.sp:not(.plus)')],dims=els.map((el,i)=>{const r=Math.sin(i*12.9898)*43758.5453%1,q=Math.abs(r);return{w:ch*(.11+q*.09),h:ch*(.84+((q*7)%1)*.13)}});
+  s.style.setProperty('--cw',cw+'px');s.style.setProperty('--ch',ch+'px');
+  let xr=cw/2+gap,xl=-cw/2-gap;
+  els.forEach((el,i)=>{const sel=i===shelfSel,d=dims[i];el.classList.toggle('sel',sel);
+    el.style.setProperty('--fs',Math.min(d.w*.42,20)+'px');
+    if(sel){el.style.setProperty('--w',cw+'px');el.style.setProperty('--h',ch+'px');el.style.setProperty('--x',-cw/2+'px')}
+    else{el.style.setProperty('--w',d.w+'px');el.style.setProperty('--h',d.h+'px')}});
+  for(let i=shelfSel+1;i<els.length;i++){els[i].style.setProperty('--x',xr+'px');xr+=dims[i].w+gap}
+  const pl=$('plusB');if(pl){pl.style.setProperty('--x',xr+'px');pl.style.setProperty('--w',ch*.16+'px');pl.style.setProperty('--h',ch*.9+'px')}
+  for(let i=shelfSel-1;i>=0;i--){xl-=dims[i].w;els[i].style.setProperty('--x',xl+'px');xl-=gap}
+}
+function pickShelf(i){
+  shelfSel=Math.max(0,Math.min(books.length-1,i));const b=books[shelfSel];
+  $('sTitle').textContent=b.t;$('sNum').textContent=pad(shelfSel+1);layShelf();
+}
+function sheet(){
+  const b=books[cur],s=$('sheet');$('kN').textContent=pad(b.n);$('kRoll').textContent=`Rull ${pad(cur+1)} · ${b.t}`;
+  s.innerHTML=b.caps.map((c,i)=>`<button class="th${i===spread?' cur':''}" data-i="${i}"><div class="im"></div><b>${i*2+1} ▸ ${i*2+1}A</b> <span>${esc(c[0])}</span></button>`).join('');
+  s.querySelectorAll('.th').forEach(el=>{const i=+el.dataset.i,im=el.querySelector('.im');im.style.backgroundImage=`url(${b.url})`;im.style.backgroundSize=`${b.n*100}% 100%`;im.style.backgroundPosition=`${b.n>1?i/(b.n-1)*100:0}% 0`;
+    el.onclick=()=>{spread=i;show('book')}});
+}
+
+/* ---------- views ---------- */
+async function show(v,opening){
+  view=v;for(const[k,id]of[['shelf','vShelf'],['book','vBook'],['sheet','vSheet']])$(id).classList.toggle('on',k===v);
+  $('nArk').setAttribute('aria-current',v==='shelf');$('nBok').setAttribute('aria-current',v==='book');$('nKon').setAttribute('aria-current',v==='sheet');
+  const b=books[cur];
+  if(v==='shelf')shelf();
+  else{
+    $('bTitle').textContent=b.t;$('bRoll').textContent=`Rull ${pad(cur+1)} · ${b.n} bilder`;
+    $('load').style.display=b.url?'none':'grid';await ensure(b);$('load').style.display='none';
+    if(v==='book'){strip();if(opening)spread=-1;build();if(opening)setTimeout(()=>turn(1),450)}else sheet();
+  }
+  const h=v==='shelf'?'arkiv':b.id+(v==='sheet'?'-ark':'');
+  if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);
+}
+function open(i){const el=$('shelf').children[i];if(view==='shelf'&&el&&!matchMedia('(prefers-reduced-motion: reduce)').matches){el.classList.add('go');setTimeout(()=>{el.classList.remove('go');cur=i;show('book',true)},260)}else{cur=i;show('book',true)}}
+function save(){try{localStorage.setItem('bokport',JSON.stringify({b:books[cur].id,s:spread}))}catch(e){}}
+
+$('nArk').onclick=()=>{shelfSel=cur;show('shelf')};
+$('nBok').onclick=()=>show('book',spread<0);
+$('nKon').onclick=()=>show('sheet');
+$('nOm').onclick=()=>$('about').showModal();
+$('bOpen').onclick=()=>open(shelfSel);
+$('bAdd').onclick=()=>newBook(null,books[cur]);
+$('bPrev').onclick=()=>{shelfSel=cur;show('shelf')};
+$('bNext').onclick=()=>turn(1);
+$('bClose').onclick=()=>{if(spread>0){jump(0);setTimeout(()=>turn(-1),DUR+30)}else turn(-1)};
+const root=document.documentElement;
+function setDark(on){root.classList.toggle('mkd',on);root.classList.toggle('mkl',!on);$('tDark').setAttribute('aria-pressed',on)}
+function setBW(on){document.body.classList.toggle('bw',on);$('tBW').setAttribute('aria-pressed',on);$('tBW').lastChild.textContent=on?'S/H':'Farge'}
+$('tDark').onclick=()=>{const on=$('tDark').getAttribute('aria-pressed')!=='true';setDark(on);try{localStorage.setItem('bokport-dark',on?'1':'0')}catch(e){}};
+$('tBW').onclick=()=>{const on=!document.body.classList.contains('bw');setBW(on);try{localStorage.setItem('bokport-bw',on?'1':'0')}catch(e){}};
+addEventListener('keydown',e=>{
+  if($('about').open)return;
+  if(view==='book'){if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1);if(e.key==='Escape')$('nArk').click()}
+  else if(view==='shelf'){if(e.key==='ArrowRight')pickShelf(shelfSel+1);if(e.key==='ArrowLeft')pickShelf(shelfSel-1);if(e.key==='Enter'&&document.activeElement===$('shelf'))open(shelfSel)}
+});
+let sx=null;
+let px=null,moved=false,wheelAcc=0,wheelT=0;
+$('shelf').addEventListener('pointerdown',e=>{px=e.clientX;moved=false});
+$('shelf').addEventListener('pointermove',e=>{if(px===null)return;const dx=e.clientX-px,step=50;if(Math.abs(dx)>step){moved=true;pickShelf(shelfSel+(dx<0?1:-1));px=e.clientX}});
+addEventListener('pointerup',()=>{px=null;setTimeout(()=>moved=false,0)});
+$('shelf').addEventListener('wheel',e=>{const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;e.preventDefault();wheelAcc+=d;const now=Date.now();if(Math.abs(wheelAcc)>60&&now-wheelT>180){pickShelf(shelfSel+Math.sign(wheelAcc));wheelAcc=0;wheelT=now}},{passive:false});
+addEventListener('resize',()=>{if(view==='shelf')layShelf()});
+let lastW=innerWidth,lastH=innerHeight;
+const ro=new ResizeObserver(()=>{if(innerWidth===lastW&&Math.abs(innerHeight-lastH)<80)return;lastW=innerWidth;lastH=innerHeight;if(view==='book'&&!M.active&&books[cur].url)build()});ro.observe(document.body);
+
+/* ---------- own photos: each photo fills a spread, joined into one strip ---------- */
+async function fromFiles(files){
+  const imgs=[];for(const f of files){if(!f.type.startsWith('image/'))continue;const im=new Image();im.src=URL.createObjectURL(f);try{await im.decode();imgs.push([im,f.name])}catch(e){}}
+  if(!imgs.length)return;
+  const n=imgs.length,c=document.createElement('canvas');c.width=PW*2*n;c.height=PH;const g=c.getContext('2d'),sw=PW*2;
+  imgs.forEach(([im],i)=>{const s=Math.max(sw/im.naturalWidth,PH/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;g.drawImage(im,i*sw+(sw-w)/2,(PH-h)/2,w,h)});
+  const url=await new Promise(res=>c.toBlob(bl=>res(URL.createObjectURL(bl)),'image/jpeg',.9));
+  const b={id:'egne',t:'Dine bilder',d:'Bildene dine, ett oppslag per bilde. De blir bare i denne nettleseren.',cloth:'#0b0b0b',ink:'#ecebe6',n,url,caps:imgs.map(([,nm],i)=>[nm.replace(/\.[^.]+$/,''),'Eget bilde '+(i+1),''])};
+  books=books.filter(x=>x.id!=='egne');books.push(b);open(books.length-1);
+}
+$('bUp').onclick=()=>$('file').click();
+$('file').onchange=e=>fromFiles([...e.target.files]);
+addEventListener('dragover',e=>{if(!isAdmin())return;e.preventDefault();$('drop').classList.add('on')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('on')});
+addEventListener('drop',e=>{if(!isAdmin())return;e.preventDefault();$('drop').classList.remove('on');if($('newbook').open)return;const f=[...e.dataTransfer.files];if(view==='book'&&books[cur].real)newBook(f,books[cur]);else newBook(f)});
+
+/* ---------- real books from the repo: data/boker.json + img/ ---------- */
+const CLOTH={sort:['#111111','#f2f2ee'],hvit:['#f4f4f1','#111111'],gra:['#8d8d89','#0e0e0e'],mork:['#2a2a2a','#f2f2ee']};
+function fromJSON(j){
+  const [c,k]=CLOTH[j.farge]||CLOTH.sort;
+  return{id:j.id,t:j.tittel,d:j.beskrivelse||'',cloth:c,ink:k,lay:j.oppsett??0,iso:j.iso||0,n:j.bilder.length,url:null,real:true,j,
+    bilder:j.bilder.map(x=>({...x,src:x.src||x.fil})),caps:j.bilder.map(x=>[x.tittel||'',j.sted||'',String(j.ar||'')])};
+}
+function realSlice(el,b,p){
+  const img=b.bilder[p>>1];if(!img){el.style.backgroundImage='';return}
+  const Wp=Z.pw,Hp=Z.pw/.78,s=Math.max(2*Wp/img.w,Hp/img.h),dw=img.w*s,dh=img.h*s,ox=(2*Wp-dw)/2-(p%2?Wp:0),oy=(Hp-dh)/2;
+  el.style.backgroundImage=`url("${img.src}")`;el.style.backgroundSize=`${dw/Wp*100}% ${dh/Hp*100}%`;el.style.backgroundPosition=`${ox}px ${oy}px`;
+}
+function coverBg(b,mid){
+  if(b.real){const im=b.bilder[mid?b.bilder.length>>1:0];return im?`background-image:url("${im.src}");background-size:cover;background-position:center`:''}
+  const P=2*b.n;return b.url?`background-image:url(${b.url});background-size:${P*100}% 100%;background-position:${P>1?1/(P-1)*100:0}% 0`:'';
+}
+function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r(i);i.src=src})}
+
+/* ---------- editing: a GitHub key in this browser lets the site write to its own repo ---------- */
+const GH={get(){try{return JSON.parse(localStorage.getItem('morkerom-gh')||'null')}catch(e){return null}},set(v){try{v?localStorage.setItem('morkerom-gh',JSON.stringify(v)):localStorage.removeItem('morkerom-gh')}catch(e){}}};
+const isAdmin=()=>!!GH.get();
+async function gh(path,opt={}){
+  const g=GH.get();const r=await fetch(`https://api.github.com/repos/${g.repo}/${path}`,{...opt,headers:{Authorization:`Bearer ${g.token}`,Accept:'application/vnd.github+json',...(opt.headers||{})}});
+  if(!r.ok&&!(opt.ok404&&r.status===404))throw new Error(`GitHub svarte ${r.status}`);return r.status===404?null:r.json();
+}
+const b64=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+const b64txt=t=>b64(new TextEncoder().encode(t));
+const enc=p=>p.split('/').map(encodeURIComponent).join('/');
+async function putFile(path,base64,msg){
+  const g=GH.get(),old=await gh(`contents/${enc(path)}?ref=${g.branch}`,{ok404:true});
+  return gh(`contents/${enc(path)}`,{method:'PUT',body:JSON.stringify({message:msg,content:base64,branch:g.branch,...(old?{sha:old.sha}:{})})});
+}
+async function shrink(file){
+  const im=await loadImg(URL.createObjectURL(file)),max=2400,s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));return{blob,w:c.width,h:c.height,src:URL.createObjectURL(blob)};
+}
+const slug=t=>(t||'bok').toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'o').replace(/å/g,'a').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'bok';
+async function readData(){const g=GH.get(),f=await gh(`contents/data/boker.json?ref=${g.branch}`,{ok404:true});if(!f)return[];return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g,'')),c=>c.charCodeAt(0))))}
+async function saveBook(meta,files,existingId,say){
+  const data=await readData();let j=existingId?data.find(x=>x.id===existingId):null;
+  if(!j){let id=slug(meta.tittel),k=2;while(data.some(x=>x.id===id))id=slug(meta.tittel)+'-'+k++;j={id,...meta,bilder:[]};data.push(j)}else Object.assign(j,meta);
+  const start=j.bilder.length;
+  for(let i=0;i<files.length;i++){
+    say(`Fremkaller bilde ${i+1} av ${files.length} …`);
+    const f=files[i],s=f.shrunk||await shrink(f.file),nr=String(start+i+1).padStart(2,'0'),fil=`img/${j.id}/${nr}.jpg`;
+    await putFile(fil,b64(await s.blob.arrayBuffer()),`${j.tittel}: bilde ${nr}`);
+    j.bilder.push({fil,w:s.w,h:s.h,tittel:f.tittel||''});f.src=s.src;
+  }
+  say('Lagrer boka …');
+  await putFile('data/boker.json',b64txt(JSON.stringify(data,null,1)+'\n'),`${j.tittel}: ${existingId?'flere bilder':'ny bok'}`);
+  const local=fromJSON({...j,bilder:j.bilder.map((x,i)=>i>=start?{...x,src:files[i-start].src}:x)});
+  books=books.filter(x=>x.real);const at=books.findIndex(x=>x.id===j.id);if(at>=0)books[at]=local;else books.push(local);
+  return local;
+}
+
+/* ---------- editing UI ---------- */
+let pending=[];
+function thumbs(){
+  $('nbList').innerHTML=pending.map((f,i)=>`<li><img src="${f.prev}" alt=""><button type="button" data-i="${i}" aria-label="Fjern">×</button></li>`).join('');
+  $('nbList').querySelectorAll('button').forEach(b=>b.onclick=()=>{pending.splice(+b.dataset.i,1);thumbs()});
+  $('nbCount').textContent=pending.length?`${pending.length} bilder, ett oppslag per bilde`:'Ingen bilder ennå';
+}
+function addFiles(list){for(const f of list)if(f.type.startsWith('image/'))pending.push({file:f,prev:URL.createObjectURL(f)});thumbs()}
+let addTo=null;
+function newBook(files,book){
+  if(!isAdmin()){$('login').showModal();return}
+  addTo=book||null;pending=[];$('nbForm').reset();$('nbMsg').textContent='';
+  $('nbHead').textContent=book?`Flere bilder i ${book.t}`:'Ny bok';$('nbMeta').hidden=!!book;
+  if(files)addFiles(files);else thumbs();$('newbook').showModal();
+}
+$('nbDrop').onclick=()=>$('nbFile').click();
+$('nbFile').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('nbDrop').ondragover=e=>{e.preventDefault();e.stopPropagation();$('nbDrop').classList.add('on')};
+$('nbDrop').ondragleave=()=>$('nbDrop').classList.remove('on');
+$('nbDrop').ondrop=e=>{e.preventDefault();e.stopPropagation();$('nbDrop').classList.remove('on');addFiles(e.dataTransfer.files)};
+$('nbCancel').onclick=()=>$('newbook').close();
+$('nbForm').onsubmit=async e=>{
+  e.preventDefault();if(!pending.length){$('nbMsg').textContent='Dra inn minst ett bilde.';return}
+  const fd=new FormData($('nbForm')),meta=addTo?{}:{tittel:fd.get('tittel').trim(),beskrivelse:fd.get('beskrivelse').trim(),ar:+fd.get('ar')||new Date().getFullYear(),sted:fd.get('sted').trim(),iso:+fd.get('iso')||0,oppsett:+fd.get('oppsett'),farge:fd.get('farge')};
+  if(!addTo&&!meta.tittel){$('nbMsg').textContent='Boka trenger en tittel.';return}
+  $('nbSave').disabled=true;
+  try{const b=await saveBook(meta,pending,addTo?.id,t=>$('nbMsg').textContent=t);$('newbook').close();cur=books.indexOf(b);shelfSel=cur;spread=-1;
+    $('toast').textContent='Lagret i repoet. Siden er oppdatert for alle om et minutt.';$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,6000);show(addTo?'book':'shelf',!addTo)}
+  catch(err){$('nbMsg').textContent=`Fikk ikke lagret: ${err.message}. Sjekk nøkkelen under #rediger.`}
+  finally{$('nbSave').disabled=false}
+};
+$('lgForm').onsubmit=async e=>{
+  e.preventDefault();const fd=new FormData($('lgForm')),v={token:fd.get('token').trim(),repo:fd.get('repo').trim(),branch:fd.get('branch').trim()||'main'};
+  GH.set(v);$('lgMsg').textContent='Sjekker …';
+  try{const r=await gh('');if(!r.permissions?.push)throw new Error('nøkkelen har ikke skrivetilgang');$('login').close();show(view==='book'?'book':'shelf')}
+  catch(err){GH.set(null);$('lgMsg').textContent=`Fikk ikke tilgang: ${err.message}.`}
+};
+$('lgOut').onclick=()=>{GH.set(null);$('login').close();show('shelf')};
+$('lgCancel').onclick=()=>$('login').close();
+
+/* ---------- start ---------- */
+function route(){
+  if(location.hash==='#rediger'){history.replaceState(null,'','#arkiv');const g=GH.get();if(g){$('lgR').value=g.repo;$('lgB').value=g.branch}$('login').showModal()}
+  const h=location.hash.slice(1),i=books.findIndex(b=>h===b.id||h===b.id+'-ark');
+  if(i>=0){const same=i===cur;cur=i;if(h.endsWith('-ark'))show('sheet');else show('book',!(same&&spread>=0))}else show('shelf');
+}
+try{const d=localStorage.getItem('bokport-dark');if(d!==null)setDark(d==='1');else setDark(root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches));
+  const w=localStorage.getItem('bokport-bw');if(w!==null)setBW(w==='1');
+  const s=JSON.parse(localStorage.getItem('bokport')||'null');const i=s?books.findIndex(b=>b.id===s.b):-1;if(i>=0){cur=i;shelfSel=i;spread=Math.min(s.s|0,books[i].n-1)}}catch(e){}
+addEventListener('hashchange',route);
+fetch('data/boker.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(list=>{if(Array.isArray(list)&&list.length){books=list.filter(j=>j.bilder?.length).map(fromJSON);shelfSel=Math.min(shelfSel,books.length-1);if(cur>=books.length){cur=0;spread=-1}}}).catch(()=>{}).finally(()=>{try{const s=JSON.parse(localStorage.getItem('bokport')||'null');const i=s?books.findIndex(b=>b.id===s.b):-1;if(i>=0){cur=i;shelfSel=i;spread=Math.min(s.s|0,books[i].n-1)}}catch(e){}route()});
+}
+</script>
+</body>
+</html>
