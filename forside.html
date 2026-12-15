@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MØRKEROM</title>
-<meta name="claude:search" content="Forside for en fotoportefølje bygget som et synlig rutenett: tynne linjer går helt ut til kanten, og små koordinattall langs topp og venstre viser pikselmålene. Et hvitt ark med fem kolonner holder nummererte seksjoner for ruller, journal, kontaktark og om, med liten tekst og ekte bilder. Ligner et arkitektonisk layoutark eller en avisplan.">
+<meta name="claude:search" content="Forside for en fotoportefølje bygget som et synlig rutenett: tynne linjer går helt ut til kanten, og små koordinattall i kanten av arket viser pikselmålene. Hver rad er ett prosjekt med et tilfeldig utvalg bilder spredt over kolonnene, og raden åpner prosjektet. Ligner et arkitektonisk layoutark eller en avisplan.">
 <meta name="description" content="MØRKEROM: fotoarkivet til Brage og Severin.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:"Archivo";src:url("fonts/archivo.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url("fonts/plex-mono-400.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url("fonts/plex-mono-500.woff2") format("woff2");font-weight:500;font-display:swap}
-/* Rutenettet er selve bildet: et lyst grått bord, et hvitt ark med fem kolonner,
-   og hjelpelinjene fra skissen står igjen, med ekte koordinater i piksler. */
+/* Rutenettet er selve bildet: et hvitt ark som fyller skjermen, hjelpelinjene står igjen,
+   koordinatene og radnumrene står inne i arket, ute ved kanten. Én rad = ett prosjekt. */
 :root{color-scheme:light;
   --bord:light-dark(#e4e4e1,#141414);--ark:light-dark(#fafaf8,#050505);
   --ink:light-dark(#111,#ecebe6);--mute:light-dark(#9a9a96,#6f6f6b);
-  --linje:light-dark(rgba(0,0,0,.13),rgba(255,255,255,.13));--tall:light-dark(rgba(0,0,0,.42),rgba(255,255,255,.42));
-  --rod:#d8331f;--gap:24px;--marg:clamp(36px,14vw,280px);--topp:clamp(72px,11vw,150px)}
+  --linje:light-dark(rgba(0,0,0,.12),rgba(255,255,255,.13));--tall:light-dark(rgba(0,0,0,.42),rgba(255,255,255,.42));
+  --rod:#d8331f;--gap:24px;--marg:clamp(10px,1.6vw,24px);--kant:76px}
 :root[data-theme=dark],:root.neg{color-scheme:dark}:root.pos{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bord)}
@@ -31,73 +31,62 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* hjelpelinjer + koordinater */
 #ov{position:absolute;left:0;top:0;z-index:1;pointer-events:none;overflow:hidden}
 #ov i{position:absolute;background:var(--linje)}
-#ov b{position:absolute;font:400 9px/1 "IBM Plex Mono",monospace;color:var(--tall);white-space:nowrap;letter-spacing:0}
+#ov b{position:absolute;font:400 9px/1.15 "IBM Plex Mono",monospace;color:var(--tall);white-space:nowrap}
 
-/* arket */
-main{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,1fr));column-gap:var(--gap);
-  margin:var(--topp) var(--marg) calc(var(--topp) * .9);padding:0 12px;background:var(--ark);transition:background .4s}
+/* arket: kantkolonne + etikett + fem bildekolonner */
+main{display:grid;grid-template-columns:var(--kant) minmax(0,1.25fr) repeat(5,minmax(0,1fr));column-gap:var(--gap);
+  margin:var(--marg);padding:26px 16px 0 0;background:var(--ark);transition:background .4s;min-height:calc(100vh - 2 * var(--marg))}
 main>section,main>nav,main>footer{display:grid;grid-template-columns:subgrid;grid-column:1/-1;position:relative}
 main>*>*{position:relative;z-index:2}
-.n{position:absolute;right:calc(100% + 12px + 18px);top:0;font:500 14px/1 "Archivo";z-index:2}
-.lab{display:grid;grid-template-columns:14px 1fr;align-content:start}
-.lab .i{font-weight:500}
-.lab a.grå{grid-column:2;display:block;margin-top:14px}
-.top{padding-block:4px 0;height:74px;align-items:start}
-.top .lab{font-weight:500}
-.top a span{display:inline-block;width:14px}
+.n{grid-column:1;justify-self:end;font:500 15px/1 "Archivo";padding-top:4px}
+.lab{grid-column:2;display:flex;flex-direction:column;gap:2px;padding-top:4px}
+.top{padding-block:4px 0;height:84px;align-items:start}
+.top>a span,.top .hoyre a span{display:inline-block;width:16px}
 .top .hoyre{display:flex;justify-content:space-between;gap:8px}
-.merke{display:inline-flex;align-items:center;gap:0;font-weight:800;letter-spacing:.01em}
-.merke svg{width:.82em;height:.82em;margin-inline:.04em;transform:translateY(-.02em)}
+.merke{display:inline-flex;align-items:center;font-weight:800;letter-spacing:.01em;font-size:13px}
+.merke svg{width:.82em;height:.82em;margin-inline:.04em}
 .merke svg circle:first-child{fill:var(--ink)}.merke svg .hull{fill:var(--ark)}
-#neg{display:inline-flex;gap:4px;align-items:center}
+#neg{display:inline-flex;gap:5px;align-items:center}
 #neg::after{content:"";width:7px;height:7px;border-radius:50%;border:1px solid var(--ink)}
 :root.neg #neg::after{background:var(--rod);border-color:var(--rod)}
 
-.rull{padding-block:0 42px}
-.rull .lab{padding-top:4px}
-.rull figure{grid-column:3/5;margin:0;aspect-ratio:3/4;overflow:hidden;background:#222;cursor:pointer}
-.rull figure img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .25s}
-.teller{display:flex;flex-direction:column;justify-content:space-between;padding-top:4px}
-.teller .t{display:flex;gap:10px}
-.teller .t button{color:var(--mute)}.teller .t button:hover{color:var(--rod)}
-.teller p{margin:0;max-width:22ch}
+/* prosjektrader */
+.pr{padding-block:0 56px;align-items:start;cursor:pointer}
+.pr .lab .t{font-weight:500}
+.pr .lab .se{margin-top:14px}
+.pr:hover .n,.pr:hover .lab .t,.pr:focus-within .n{color:var(--rod)}
+.pr figure{margin:0;padding-top:4px}
+.pr .b{overflow:hidden;background:#222}
+.pr img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.pr:hover img{transform:scale(1.015)}
+.pr figcaption{padding-top:8px}
+.pr .info{padding-top:4px;align-self:end}
+.pr .info p{margin:0;max-width:30ch}
+.pr.eks{cursor:default}.pr.eks .n{color:var(--mute)}
 
-.journal{padding-block:4px 34px}
-.journal ul{list-style:none;margin:0;padding:0}
-.journal li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.journal .nr{color:var(--rod)}
-
-.ark .lab{padding-top:4px}
-.ark{padding-bottom:4px}
-.ark figure{margin:0}
-.ark .bilde{aspect-ratio:5/6;overflow:hidden;background:#222}
-.ark img{width:100%;height:100%;object-fit:cover;display:block}
-.ark figcaption{padding:10px 0 42px;line-height:1.35}
-.ark .lab+figure{grid-column:2}
-
-.om{padding-block:4px 74px}
-.om .tekst{grid-column:2/5}
-.om p{margin:0 0 10px;max-width:62ch}
+.om{padding-block:4px 90px}
+.om .tekst{grid-column:3/6}
+.om p{margin:0 0 10px;max-width:64ch}
 .om p:first-child{font-size:13px;font-weight:500}
-
 .fot{padding-block:4px 46px;align-items:start}
-.fot .h{text-align:right}
-.bunn{padding-block:4px 2px}
-.bunn .h{text-align:right}
+.fot .h,.bunn .h{text-align:right}
+.bunn{padding-block:4px 6px}
 
 :root.neg img{filter:invert(1) grayscale(1) contrast(1.1)}
 
 @media(max-width:820px){
-  :root{--gap:14px;--marg:34px;--topp:64px}
-  main{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 10px}
-  .lab,.top .lab{grid-column:1/-1}
-  .top{height:auto;row-gap:6px;padding-bottom:18px}
-  .rull .lab{padding-bottom:18px}.rull figure{grid-column:1/-1}.teller{grid-column:1/-1;padding-top:10px;gap:10px}
-  .journal .lab{padding-bottom:14px}.journal .hvem{display:none}
-  .ark .lab{padding-bottom:14px}.ark .lab+figure{grid-column:auto}
-  .om .tekst{grid-column:1/-1;padding-top:14px}
-  .fot>*{padding-bottom:12px}.fot .h,.bunn .h{text-align:left}
-  .n{display:none}.journal>span:empty,.bunn>span:empty{display:none}
+  :root{--gap:12px;--kant:34px}
+  main{grid-template-columns:var(--kant) repeat(2,minmax(0,1fr));padding-right:10px}
+  .lab{grid-column:2/-1}
+  .top{height:auto;row-gap:6px;padding-bottom:22px}
+  .top .merke{grid-column:2/-1}
+  .pr .lab{padding-bottom:14px}
+  .pr figure{grid-column:2/-1!important;align-self:start!important;padding-bottom:14px}
+  .top>a:nth-of-type(2),.top>a:nth-of-type(4){grid-column-start:2}.top .hoyre{grid-column:2/-1}
+  .pr .tom,.pr .info{display:none}
+  .om .tekst{grid-column:2/-1;padding-top:14px}
+  .fot>*,.bunn>*{grid-column:auto}.fot>:nth-child(odd){grid-column-start:2}.fot>*{padding-bottom:12px}
+  .fot .h,.bunn .h{text-align:left}.bunn>span:empty{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -107,58 +96,39 @@ main>*>*{position:relative;z-index:2}
 
 <main id="ark">
   <nav class="top r" aria-label="Hovedmeny">
-    <div class="lab"><span class="i">Ø</span><a href="#" class="merke" aria-label="MØRKEROM, til forsiden">M<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><polygon class="hull" points="50,28 69,39 69,61 50,72 31,61 31,39" transform="rotate(15 50 50)"/><line x1="12" y1="94" x2="88" y2="6" stroke="var(--ark)" stroke-width="10"/><circle cx="50" cy="50" r="8" fill="#d8331f"/></svg>RKEROM.</a></div>
-    <a href="#ruller"><span>1</span>Ruller</a>
-    <a href="#journal"><span>2</span>Journal</a>
-    <a href="#kontaktark"><span>3</span>Kontaktark</a>
-    <div class="hoyre"><a href="#om"><span>4</span>Om</a><button id="neg" aria-pressed="false">Negativ</button></div>
+    <span></span>
+    <a href="#" class="merke" aria-label="MØRKEROM, til forsiden">M<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><polygon class="hull" points="50,28 69,39 69,61 50,72 31,61 31,39" transform="rotate(15 50 50)"/><line x1="12" y1="94" x2="88" y2="6" stroke="var(--ark)" stroke-width="10"/><circle cx="50" cy="50" r="8" fill="#d8331f"/></svg>RKEROM.</a>
+    <a href="#prosjekter"><span>1</span>Prosjekter</a>
+    <a href="index.html"><span>2</span>Arkiv</a>
+    <a href="#om"><span>3</span>Om</a>
+    <a href="#kontakt"><span>4</span>Kontakt</a>
+    <div class="hoyre"><span class="mono grå" id="antall"></span><button id="neg" aria-pressed="false">Negativ</button></div>
   </nav>
 
-  <section class="rull r" id="ruller" aria-label="Ruller">
-    <span class="n">1</span>
-    <div class="lab"><span class="i">1</span><span>Rull 01 — Cultura+ Ultima Music Festival</span><a class="grå" href="index.html">Se rullen</a></div>
-    <figure id="stor" title="Neste bilde"><img id="storImg" src="img/cultura-ultima-music-festival/14.jpg" alt="Montering av Cultura+-paviljongen på Tigerplassen"></figure>
-    <div class="teller">
-      <div class="t"><span id="nr" class="mono">1 / 8</span><button id="frem" aria-label="Neste bilde">→</button></div>
-      <p><span class="grå">Oslo, 2025</span><br>AHO Circulars Cultura+ Paviljong monteres for Ultima Music Festival på Tigerplassen.</p>
-    </div>
-  </section>
-
-  <section class="journal r" id="journal" aria-label="Journal">
-    <span class="n">2</span>
-    <div class="lab"><span class="i">2</span><span>Journal</span><a class="grå" href="#journal">Se alle</a></div>
-    <span></span>
-    <ul class="mono" id="jDato"></ul>
-    <ul id="jTittel"></ul>
-    <ul class="hvem" id="jHvem"></ul>
-  </section>
-
-  <section class="ark r" id="kontaktark" aria-label="Kontaktark">
-    <span class="n">3</span>
-    <div class="lab"><span class="i">3</span><span>Kontaktark</span><a class="grå" href="index.html">Hele arkivet</a></div>
-  </section>
-
   <section class="om r" id="om" aria-label="Om">
-    <span class="n">4</span>
-    <div class="lab"><span class="i">4</span><span>Om</span><a class="grå" href="#om">Les mer</a></div>
+    <span class="n" id="omNr"></span>
+    <div class="lab"><span class="t">Om</span><a class="grå se" href="#om">Les mer</a></div>
     <div class="tekst">
       <p>MØRKEROM er fotoarkivet til Brage og Severin.</p>
-      <p class="grå">Bildene samles i ruller, ordnet etter når og hvor de ble tatt. Hver rull får et nummer, hvert bilde en rute, og eksponeringen står ved siden av slik den ville stått i kanten av negativet.</p>
+      <p class="grå">Hvert prosjekt får sin egen rad. Bildene i raden er trukket fra prosjektet og fordelt over kolonnene, så forsiden ser litt annerledes ut for hvert nytt prosjekt som legges til.</p>
     </div>
   </section>
 
-  <footer class="fot r" aria-label="Kontakt">
+  <footer class="fot r" id="kontakt" aria-label="Kontakt">
+    <span></span>
     <div>Brage og Severin<br>Oslo</div>
-    <div>post@morkerom.no<br><span class="grå">Svar innen en uke</span></div>
-    <div>Instagram<br>Arkiv</div>
-    <div>Kolofon<br>Personvern<br><span class="grå">Kontaktinfo er eksempel</span></div>
+    <div>post@morkerom.no<br><span class="grå">Kontaktinfo er eksempel</span></div>
+    <div>Instagram</div>
+    <div>Kolofon<br>Personvern</div>
+    <span></span>
     <div class="h">[ Nettstedskreditt ]</div>
   </footer>
 
   <footer class="bunn r">
+    <span></span>
     <a href="#" class="grå">Søk</a>
     <a href="index.html">Arkiv</a>
-    <span></span><span></span>
+    <span></span><span></span><span></span>
     <div class="h mono">[ ISO 400 ]</div>
   </footer>
 </main>
@@ -166,25 +136,55 @@ main>*>*{position:relative;z-index:2}
 <script>
 {
 const $=id=>document.getElementById(id);
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const D='img/cultura-ultima-music-festival/';
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KOL=5;
 
-/* 1 Ruller: stort bilde, trykk for neste rute */
-const rull=['14','28','20','17','26','25','21','13'];
-let r=0;
-function neste(){r=(r+1)%rull.length;const im=$('storImg');im.style.opacity=0;const n=new Image();n.onload=()=>{im.src=n.src;im.style.opacity=1};n.src=D+rull[r]+'.jpg';$('nr').textContent=`${r+1} / ${rull.length}`}
-$('stor').addEventListener('click',neste);$('frem').addEventListener('click',neste);
-rull.forEach(f=>{const p=new Image();p.src=D+f+'.jpg'});
+/* Fast tilfeldighet per prosjekt: samme id gir samme rad hver gang */
+function frø(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 
-/* 2 Journal (eksempelposter) */
-const J=[['2026.12','Tigerplassen i regn','Severin'],['2026.11','Rull 01, ruten 05: korset i tre','Brage'],['2026.10','Paviljongen kommer på plass','Severin'],['2026.09','Om blått tre og grått lys','Brage'],['2026.06','Kontaktark som arbeidsmetode','Brage'],['2026.03','Første rull i arkivet','Severin']];
-$('jDato').innerHTML=J.map(j=>`<li>${esc(j[0])}</li>`).join('');
-$('jTittel').innerHTML=J.map(j=>`<li><a href="#journal">${esc(j[1])}</a></li>`).join('');
-$('jHvem').innerHTML=J.map(j=>`<li>Tekst: ${esc(j[2])}</li>`).join('')+'<li class="grå">Postene er eksempler</li>';
+/* Velg bilder og plasser dem i de fem kolonnene */
+function oppsett(p){
+  const r=frø(p.id),bilder=p.bilder.map((b,i)=>({...b,i}));
+  for(let i=bilder.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[bilder[i],bilder[j]]=[bilder[j],bilder[i]]}
+  const ut=[];let kol=0,k=0;const maks=1+Math.floor(r()*Math.min(5,bilder.length));
+  if(r()<.45)kol+=1+Math.floor(r()*2);           // rom før første bilde
+  while(kol<KOL&&k<maks){
+    const b=bilder[k],stående=b.h>b.w,igjen=KOL-kol;
+    let s=r()<.4?1:r()<.7?2:3;if(stående)s=Math.min(s,2);s=Math.min(s,igjen);
+    ut.push({b,kol:kol+3,s,end:r()<.25});k++;kol+=s;
+    if(kol<KOL&&r()<.35)kol+=1;                     // luft mellom bildene
+  }
+  return{bilder:ut,info:kol<KOL?KOL+2:0}
+}
 
-/* 3 Kontaktark */
-const K=[['05','Rute 05','Kryss i limtre','1/250 s · f/8'],['16','Rute 16','Blå klosser, hansker','1/125 s · f/5.6'],['06','Rute 06','Tegninger på asfalten','1/250 s · f/11'],['29','Rute 29','Ultima','1/60 s · f/4']];
-$('kontaktark').insertAdjacentHTML('beforeend',K.map(k=>`<figure><div class="bilde"><img loading="lazy" src="${D}${k[0]}.jpg" alt="${esc(k[2])}"></div><figcaption>Rull 01, ${esc(k[1])}<br>${esc(k[2])}<br><span class="mono grå">${esc(k[3])}</span></figcaption></figure>`).join(''));
+function rad(p,nr,eks){
+  const o=oppsett(p),ant=p.bilder.length,meta=[p.ar,p.sted].filter(Boolean).join(', ');
+  const fig=o.bilder.map(({b,kol,s,end})=>{
+    const rute=String(b.i+1).padStart(2,'0'),ar=b.h>b.w?(s===1?'3/4':'4/5'):(s===1?'4/5':`${b.w}/${b.h}`);
+    return`<figure class="s${s}" style="grid-column:${kol}/span ${s};${end?'align-self:end':''}"><div class="b" style="aspect-ratio:${ar}"><img loading="lazy" src="${esc(b.fil)}" alt="${esc(b.tittel||p.tittel+', rute '+rute)}"></div><figcaption class="mono grå">${rute} / ${String(ant).padStart(2,'0')}</figcaption></figure>`}).join('');
+  const info=o.info?`<div class="info" style="grid-column:${o.info}"><p>${esc(p.beskrivelse)}</p></div>`:'';
+  const href=eks?'':`index.html#${encodeURIComponent(p.id)}`;
+  return`<section class="pr r${eks?' eks':''}" ${href?`data-href="${href}"`:''} aria-label="${esc(p.tittel)}">
+    <span class="n">${nr}</span>
+    <div class="lab"><span class="t">${esc(p.tittel)}</span><span class="grå">${esc(meta)}</span><span class="mono grå">${ant} bilder</span>
+    ${eks?'<span class="grå se">Eksempelrad, viser hvordan et nytt prosjekt plasseres</span>':`<a class="se grå" href="${href}">Se prosjektet</a>`}</div>
+    ${fig}${info}</section>`
+}
+
+function bygg(liste){
+  liste=liste.filter(p=>p&&p.id&&p.bilder&&p.bilder.length).sort((a,b)=>(b.ar||0)-(a.ar||0));
+  const ekte=liste.length;
+  /* Til det finnes flere prosjekter: eksempelrader med bildene fra det første, tydelig merket */
+  if(ekte&&ekte<4){const f=liste[0];['Eksempel A','Eksempel B','Eksempel C'].slice(0,4-ekte).forEach((t,i)=>liste.push({...f,id:f.id+'-eks'+i,tittel:t,beskrivelse:'',eks:true}))}
+  $('om').insertAdjacentHTML('beforebegin',liste.map((p,i)=>rad(p,i+1,p.eks)).join(''));
+  const f=document.querySelector('.pr');if(f)f.id='prosjekter';
+  $('omNr').textContent=liste.length+1;
+  $('antall').textContent=`${ekte} prosjekt${ekte===1?'':'er'}`;
+  for(const im of document.images)im.addEventListener('load',tegn);
+  tegn();
+}
+$('ark').addEventListener('click',e=>{if(e.target.closest('a'))return;const s=e.target.closest('.pr[data-href]');if(s)location.href=s.dataset.href});
+fetch('data/boker.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(l=>bygg(Array.isArray(l)?l:[]));
 
 /* Negativ */
 const root=document.documentElement;
@@ -192,28 +192,26 @@ function neg(on){root.classList.toggle('neg',on);root.classList.toggle('pos',!on
 $('neg').addEventListener('click',()=>neg(!root.classList.contains('neg')));
 try{const s=localStorage.getItem('mk-neg');if(s!==null)neg(s==='1')}catch(e){}
 
-/* Hjelpelinjer med ekte koordinater */
-function grupper(v){v=[...new Set(v.map(Math.round))].sort((a,b)=>a-b);const g=[];for(const x of v){const l=g[g.length-1];if(l&&x-l[l.length-1]<34)l.push(x);else g.push([x])}return g}
+/* Hjelpelinjer med ekte koordinater, tallene står inne i arket ute ved kanten */
+function grupper(v){v=[...new Set(v.map(Math.round))].sort((a,b)=>a-b);const g=[];for(const x of v){const l=g[g.length-1];if(l&&x-l[l.length-1]<36)l.push(x);else g.push([x])}return g}
 function tegn(){
   const ov=$('ov'),m=$('ark');
   ov.style.width=ov.style.height='0px';
   const W=document.documentElement.scrollWidth,H=document.body.scrollHeight;
   ov.style.width=W+'px';ov.style.height=H+'px';
   const mr=m.getBoundingClientRect(),sx=scrollX,sy=scrollY,cs=getComputedStyle(m);
-  const pl=parseFloat(cs.paddingLeft),gap=parseFloat(cs.columnGap);
-  const cols=cs.gridTemplateColumns.split(' ').map(parseFloat);
-  const xs=[mr.left+sx,mr.right+sx];let x=mr.left+sx+pl;
-  cols.forEach((w,i)=>{xs.push(x,x+w);if(i===0&&cols.length>2)xs.push(x+14);x+=w+gap});
-  const ys=[mr.top+sy,mr.bottom+sy];
-  for(const el of m.querySelectorAll('.r, .rull figure, .ark .bilde')){const b=el.getBoundingClientRect();ys.push(b.top+sy,b.bottom+sy)}
+  const gap=parseFloat(cs.columnGap),cols=cs.gridTemplateColumns.split(' ').map(parseFloat);
+  const L=mr.left+sx,T=mr.top+sy,xs=[L,mr.right+sx];let x=L+parseFloat(cs.paddingLeft);
+  cols.forEach((w,i)=>{if(i)xs.push(x);xs.push(x+w);x+=w+gap});
+  const ys=[T,mr.bottom+sy];
+  for(const el of m.querySelectorAll('.r, .pr .b')){const b=el.getBoundingClientRect();ys.push(b.top+sy,b.bottom+sy)}
   let h='';
-  for(const g of grupper(xs)){for(const v of g)h+=`<i style="left:${v}px;top:0;width:1px;height:${H}px"></i>`;h+=`<b style="left:${g[0]+3}px;top:8px">${g.join(' ')}</b>`}
-  for(const g of grupper(ys)){for(const v of g)h+=`<i style="top:${v}px;left:0;height:1px;width:${W}px"></i>`;h+=`<b style="top:${g[0]+3}px;left:6px">${g.join('<br>')}</b>`}
+  for(const g of grupper(xs)){for(const v of g)h+=`<i style="left:${v}px;top:0;width:1px;height:${H}px"></i>`;h+=`<b style="left:${g[0]+3}px;top:${T+8}px">${g.join(' ')}</b>`}
+  for(const g of grupper(ys)){for(const v of g)h+=`<i style="top:${v}px;left:0;height:1px;width:${W}px"></i>`;if(g[0]>T+20&&innerWidth>820)h+=`<b style="top:${g[0]+3}px;left:${L+5}px">${g.join('<br>')}</b>`}
   ov.innerHTML=h;
 }
 const ro=new ResizeObserver(()=>requestAnimationFrame(tegn));ro.observe(document.body);
 addEventListener('load',tegn);document.fonts&&document.fonts.ready.then(tegn);
-for(const im of document.images)im.addEventListener('load',tegn);
 }
 </script>
 </body>
