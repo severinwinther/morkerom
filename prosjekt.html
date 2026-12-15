@@ -40,11 +40,11 @@ dialog button{color:#ecebe6;min-height:32px;padding:0 4px}dialog button:hover{co
 <main id="ark">
   <nav class="top r" aria-label="Hovedmeny">
     <span></span>
-    <a href="forside.html" class="merke" aria-label="MØRKEROM, til forsiden">M<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><polygon class="hull" points="50,28 69,39 69,61 50,72 31,61 31,39" transform="rotate(15 50 50)"/><line x1="12" y1="94" x2="88" y2="6" stroke="var(--ark)" stroke-width="10"/><circle cx="50" cy="50" r="8" fill="#d8331f"/></svg>RKEROM.</a>
-    <a href="forside.html#prosjekter"><span>1</span>Prosjekter</a>
-    <a href="index.html"><span>2</span>Arkiv</a>
-    <a href="forside.html#om"><span>3</span>Om</a>
-    <a href="forside.html#kontakt"><span>4</span>Kontakt</a>
+    <a href="index.html" class="merke" aria-label="MØRKEROM, til forsiden">M<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><polygon class="hull" points="50,28 69,39 69,61 50,72 31,61 31,39" transform="rotate(15 50 50)"/><line x1="12" y1="94" x2="88" y2="6" stroke="var(--ark)" stroke-width="10"/><circle cx="50" cy="50" r="8" fill="#d8331f"/></svg>RKEROM.</a>
+    <a href="index.html#prosjekter"><span>1</span>Prosjekter</a>
+    <a href="arkiv.html"><span>2</span>Arkiv</a>
+    <a href="index.html#om"><span>3</span>Om</a>
+    <a href="index.html#kontakt"><span>4</span>Kontakt</a>
     <div class="hoyre"><span class="mono grå" id="plass"></span><button id="neg" aria-pressed="false">Negativ</button></div>
   </nav>
 
@@ -61,8 +61,8 @@ dialog button{color:#ecebe6;min-height:32px;padding:0 4px}dialog button:hover{co
   </footer>
   <footer class="bunn r">
     <span></span>
-    <a href="forside.html" class="grå">Forsiden</a>
-    <a href="index.html">Arkiv</a>
+    <a href="index.html" class="grå">Forsiden</a>
+    <a href="arkiv.html">Arkiv</a>
     <span></span><span></span><span></span>
     <div class="h mono" id="isoBunn">[ ISO 400 ]</div>
   </footer>
@@ -100,7 +100,7 @@ function vis(){
   inn.hidden=false;
   if(i<0){
     document.title='MØRKEROM · Prosjekt';
-    inn.outerHTML=`<section class="r" id="innhold"><span class="n">—</span><div class="tom"><p>Fant ikke prosjektet.</p><p><a href="forside.html#prosjekter">← Alle prosjekter</a></p></div></section>`;
+    inn.outerHTML=`<section class="r" id="innhold"><span class="n">—</span><div class="tom"><p>Fant ikke prosjektet.</p><p><a href="index.html#prosjekter">← Alle prosjekter</a></p></div></section>`;
     følgBilder();return;
   }
   p=alle[i];const ant=p.bilder.length;
@@ -111,7 +111,7 @@ function vis(){
     <span class="n">${p.rull?esc(p.rull):to(i+1)}</span>
     <div class="lab"><span class="t">${esc(p.tittel)}</span><span class="grå">${esc([p.dato||p.ar,p.sted].filter(Boolean).join(', '))}</span>
       ${p.beskrivelse?`<p class="bes">${esc(p.beskrivelse)}</p>`:''}
-      <a class="se grå" href="index.html#${encodeURIComponent(p.id)}">Åpne som bok</a><a class="grå" href="forside.html#prosjekter">← Alle prosjekter</a></div>
+      <a class="se grå" href="arkiv.html#${encodeURIComponent(p.id)}">Åpne som bok</a><a class="grå" href="index.html#prosjekter">← Alle prosjekter</a></div>
     <div class="felt">${felt('Rull',p.rull)}${felt('Fotograf',p.fotograf)}</div>
     <div class="felt">${felt('Dato',p.dato||p.ar)}${felt('Sted',p.sted)}</div>
     <div class="felt mono">${felt('Film',p.film)}${felt('ISO',Number(p.iso)>0?p.iso:'')}</div>
